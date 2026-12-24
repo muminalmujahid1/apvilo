@@ -51,7 +51,10 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        if (response.ok && !event.request.url.includes("admin")) {
+        // Only the store page is saved; other HTML pages are never kept on the device
+        const path = new URL(event.request.url).pathname;
+        const otherPage = path.endsWith(".html") && !path.endsWith("/index.html");
+        if (response.ok && !otherPage) {
           const copy = response.clone();
           event.waitUntil(
             caches.open(CACHE).then(cache => cache.put(event.request, copy))

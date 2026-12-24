@@ -394,6 +394,13 @@
     let installedMap = {};      // packageName -> { installed, versionName }
     const progress = {};        // app id -> download percent while installing
     let watchTimer = null;
+    // Background downloads (needs the new APVILO APK; older APKs keep the old way)
+    let bgDownloads = false;
+    const waiting = {};          // app id -> true while there is no network
+    const downloaded = {};       // app id -> true when the APK is ready to install
+    const startedHere = new Set(); // downloads that should open the installer when done
+    let downloadTimer = null;
+    let syncing = false;
 
     function findApp(id) { return allApps.find(item => Number(item.id) === Number(id)); }
     function isManaged(app) { return !!(NativeStore.ready && app.packageName && app.downloadUrl); }
@@ -409,7 +416,8 @@
       return false;
     }
 
-    function progLabel(percent, short) {
+    function progLabel(percent, short, id) {
+      if (waiting[id]) return short ? "Waiting" : "Waiting for network…";
       return percent >= 100 ? (short ? "…" : "Installing…") : (short ? percent + "%" : "Downloading " + percent + "%");
     }
 
@@ -423,7 +431,8 @@
       const st = nativeState(app);
       let main = "";
       if (progress[id] !== undefined) {
-        main = `<div class="done" data-prog="${id}">${progLabel(progress[id])}</div>`;
+        main = `<div class="done" data-prog="${id}">${progLabel(progress[id], false, id)}</div>` +
+          (bgDownloads ? `<a class="side-action" role="button" onclick="nativeCancel(${id})">Cancel</a>` : "");
       } else if (st.installed) {
         main = `<a class="side-action" role="button" onclick="nativeUninstall(${id})">Uninstall</a>` +
           `<a class="${st.update ? "side-action" : "main-action"}" role="button" onclick="nativeOpen(${id})">Open</a>` +
@@ -434,13 +443,16 @@
       }
       const note = st.update && progress[id] === undefined
         ? `<div class="inst-note"><span>নতুন ভার্সন (v${escapeHTML(app.version)}) এসেছে</span></div>` : "";
-      return `<div class="actions">${main}</div>${note}`;
+      let status = "";
+      if (bgDownloads && progress[id] !== undefined) status = `<div class="inst-note"><span>অ্যাপ বন্ধ করলেও বা স্ক্রিন অফ থাকলেও ডাউনলোড চলবে</span></div>`;
+      else if (downloaded[id] && (!st.installed || st.update)) status = `<div class="inst-note"><span>ডাউনলোড শেষ, ${st.update ? "Update" : "Install"} চাপুন</span></div>`;
+      return `<div class="actions">${main}</div>${note}${status}`;
     }
 
     function nativeQuickHTML(app) {
       const id = Number(app.id);
       const st = nativeState(app);
-      if (progress[id] !== undefined) return `<span class="qa done" data-prog="${id}" data-short="1">${progLabel(progress[id], true)}</span>`;
+      if (progress[id] !== undefined) return `<span class="qa done" data-prog="${id}" data-short="1">${progLabel(progress[id], true, id)}</span>`;
       if (st.update) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">Update</a>`;
       if (st.installed) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeOpen(${id})">Open</a>`;
       return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">Install</a>`;
@@ -470,6 +482,7 @@
       watchTimer = setInterval(async () => {
         let changed = false;
         try { changed = await refreshInstalled(); } catch (error) {}
+        if (changed) syncDownloads();   // deletes the APK after installing
         if (changed || ++tries > 45) clearInterval(watchTimer);
       }, 2000);
     }
@@ -482,25 +495,106 @@
           NativeStore.plugin.addListener("downloadProgress", event => {
             progress[event.id] = event.percent;
             document.querySelectorAll('[data-prog="' + Number(event.id) + '"]').forEach(el => {
-              el.textContent = progLabel(event.percent, el.dataset.short === "1");
+              el.textContent = progLabel(event.percent, el.dataset.short === "1", Number(event.id));
             });
           });
         }
         await refreshInstalled();
+        await syncDownloads();
       } catch (error) {
         console.error("Native plugin not available:", error);
         NativeStore.ready = false;
       }
     }
 
+    async function syncDownloads() {
+      if (!NativeStore.plugin || !NativeStore.ready || syncing) return;
+      syncing = true;
+      try {
+        let result;
+        try { result = await NativeStore.plugin.getDownloads(); }
+        catch (error) { return; } // older APK without this feature
+        const first = !bgDownloads;
+        bgDownloads = true;
+        const items = (result && result.items) || {};
+        const snapshot = () => JSON.stringify([Object.keys(progress), Object.keys(waiting), Object.keys(downloaded)]);
+        const before = snapshot();
+        [progress, waiting, downloaded].forEach(map => Object.keys(map).forEach(key => delete map[key]));
+        let openNow = null;
+        for (const key of Object.keys(items)) {
+          const item = items[key], app = findApp(key);
+          if (!app) continue;
+          if (item.state === "ready") {
+            const st = nativeState(app);
+            // remove the APK once installed, or when the store has a newer version
+            if ((st.installed && !st.update) || item.version !== String(app.version)) {
+              startedHere.delete(Number(key));
+              NativeStore.plugin.cancelDownload({ id: key }).catch(() => {});
+              continue;
+            }
+            downloaded[app.id] = true;
+            if (!openNow && !document.hidden && startedHere.has(Number(key))) openNow = app;
+          } else {
+            progress[app.id] = Math.min(item.percent, 99);
+            if (item.state === "waiting") waiting[app.id] = true;
+            startedHere.add(Number(key));
+          }
+        }
+        if (result.failed && result.failed.length) showToast("Download failed. Please try again.");
+        if (first || before !== snapshot()) refreshAll();
+        Object.keys(progress).forEach(key => {
+          document.querySelectorAll('[data-prog="' + Number(key) + '"]').forEach(el => {
+            el.textContent = progLabel(progress[key], el.dataset.short === "1", Number(key));
+          });
+        });
+        clearTimeout(downloadTimer);
+        if (Object.keys(progress).length) downloadTimer = setTimeout(syncDownloads, 1000);
+        if (openNow) {
+          startedHere.delete(Number(openNow.id));
+          setTimeout(() => nativeInstall(openNow.id), 0);
+        }
+      } finally {
+        syncing = false;
+      }
+    }
+
+    async function nativeCancel(id) {
+      startedHere.delete(Number(id));
+      try { await NativeStore.plugin.cancelDownload({ id: String(id) }); } catch (error) {}
+      delete progress[id];
+      delete waiting[id];
+      refreshAll();
+      syncDownloads();
+    }
+
     async function nativeInstall(id) {
       const app = findApp(id);
       if (!app || progress[app.id] !== undefined) return;
+      const request = { url: app.downloadUrl, id: String(app.id), packageName: app.packageName, version: String(app.version), title: app.name };
+
+      if (bgDownloads) {
+        try {
+          const result = await NativeStore.plugin.install(request);
+          if (result.state === "installer") { watchState(); return; }
+          if (result.state === "started" && app.downloads !== null) countDownload(app);
+          startedHere.add(Number(app.id));
+          progress[app.id] = 0;
+          refreshAll();
+          syncDownloads();
+        } catch (error) {
+          showToast(error && error.code === "NEEDS_PERMISSION"
+            ? "Allow installs from APVILO in the settings that just opened, then tap Install again."
+            : "Could not download the app. Please try again.");
+          syncDownloads();
+        }
+        return;
+      }
+
       progress[app.id] = 0;
       refreshAll();
       if (app.downloads !== null) countDownload(app);
       try {
-        await NativeStore.plugin.install({ url: app.downloadUrl, id: String(app.id), packageName: app.packageName });
+        await NativeStore.plugin.install(request);
         watchState();
       } catch (error) {
         showToast(error && error.code === "NEEDS_PERMISSION"
@@ -527,7 +621,7 @@
     }
 
     // Coming back from the installer / uninstall screen
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && NativeStore.ready) refreshInstalled().catch(() => {}); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && NativeStore.ready) refreshInstalled().catch(() => {}).then(syncDownloads); });
     window.addEventListener("focus", () => { if (NativeStore.ready) refreshInstalled().catch(() => {}); });
     const appGrid = $("appGrid");
     const searchInput = $("searchInput");
