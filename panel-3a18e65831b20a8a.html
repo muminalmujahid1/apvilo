@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -84,8 +84,8 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:#48d6c2}
 <section id="dashboard" class="hidden">
   <div class="panel">
     <h2>Welcome, Admin!</h2>
-    <p>এখান থেকে তোমার App Store-এর সব অ্যাপ পরিচালনা করতে পারবে।</p>
-    <p class="small">নতুন অ্যাপ যোগ, পুরোনো অ্যাপ Edit এবং Delete করতে পারবে।</p>
+    <p>Manage all the apps in your app store here.</p>
+    <p class="small">You can add new apps and edit or delete existing ones.</p>
   </div>
 
   <div class="panel" id="editorPanel">
@@ -99,7 +99,7 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:#48d6c2}
       <input name="name" required placeholder="Example: Mumin AI">
 
       <label>App Description</label>
-      <textarea name="description" placeholder="অ্যাপ সম্পর্কে বিস্তারিত লিখো"></textarea>
+      <textarea name="description" placeholder="Describe the app"></textarea>
 
       <div class="row">
         <div>
@@ -121,12 +121,12 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:#48d6c2}
       </div>
 
       <label>App Logo URL</label>
-      <input name="icon_url" type="url" placeholder="Upload করলে URL এখানে বসবে">
+      <input name="icon_url" type="url" placeholder="The URL appears here after upload">
 
       <div class="upload-area">
         <label>🖼️ Upload App Logo</label>
         <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-        <div id="iconStatus" class="upload-status">PNG, JPG, WEBP বা GIF · সর্বোচ্চ 10 MB</div>
+        <div id="iconStatus" class="upload-status">PNG, JPG, WEBP or GIF · max 10 MB</div>
         <div class="preview" id="iconPreview"></div>
       </div>
 
@@ -141,9 +141,9 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:#48d6c2}
         </div>
       </div>
 
-      <label>Package Name (ফোনে অ্যাপ আছে কিনা চেনার জন্য)</label>
+      <label>Package Name (used to detect the app on a phone)</label>
       <input name="package_name" placeholder="com.example.myapp" autocapitalize="none" autocomplete="off" spellcheck="false">
-      <p class="small">অ্যাপের আসল Package Name দিন (যেমন com.example.myapp)। এটা দিলে APVILO অ্যাপে Install-এর জায়গায় Open ও Uninstall দেখাবে।</p>
+      <p class="small">Enter the app's real package name (for example com.example.myapp). APVILO then shows Open, Update and Uninstall for it.</p>
 
       <div class="upload-area">
         <label>📦 Upload Android APK</label>
@@ -153,30 +153,30 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:#48d6c2}
       </div>
 
       <details class="upload-area">
-        <summary>আপলোড না হলে: নিজে GitHub থেকে লিংক বসান</summary>
-        <strong>📦 APK লিংক কীভাবে আনবেন (GitHub Releases)</strong>
+        <summary>If upload fails: paste a GitHub link yourself</summary>
+        <strong>📦 How to get an APK link (GitHub Releases)</strong>
         <ol class="small">
-          <li>GitHub-এর Public repository-তে <b>Releases → Draft a new release</b>-এ যান।</li>
-          <li>নতুন tag দিন, যেমন <b>davetchat-v1.0.0</b></li>
-          <li>সই করা APK ফাইল যুক্ত করে <b>Publish release</b> চাপুন।</li>
-          <li>রিলিজের পাতায় APK-র নাম চেপে ধরে (কম্পিউটারে রাইট-ক্লিক) লিংক কপি করুন।</li>
-          <li>লিংকটি ওপরের <b>APK Download URL</b> ঘরে বসান।</li>
+          <li>In a public GitHub repository, open <b>Releases → Draft a new release</b>.</li>
+          <li>Enter a new tag, such as <b>davetchat-v1.0.0</b></li>
+          <li>Attach the signed APK and tap <b>Publish release</b>.</li>
+          <li>On the release page, long-press (or right-click) the APK name and copy the link.</li>
+          <li>Paste it into the <b>APK Download URL</b> field above.</li>
         </ol>
       </details>
 
       <label>App Screenshots URL</label>
-      <textarea name="screenshots" placeholder="প্রতিটি ছবির URL আলাদা লাইনে দাও।"></textarea>
+      <textarea name="screenshots" placeholder="One image URL per line."></textarea>
       <div class="upload-area">
-        <label>📸 Upload Screenshots (একসঙ্গে একাধিক)</label>
+        <label>📸 Upload Screenshots (multiple)</label>
         <input id="screenshotFiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
-        <div id="screenshotStatus" class="upload-status">একাধিক ছবি নির্বাচন করতে পারবে। প্রতিটি ছবির সর্বোচ্চ 10 MB।</div>
+        <div id="screenshotStatus" class="upload-status">You can select several images, max 10 MB each.</div>
       </div>
 
       <label>App Features</label>
-      <textarea name="features" placeholder="প্রতিটি Feature নতুন লাইনে লিখো।"></textarea>
+      <textarea name="features" placeholder="One feature per line."></textarea>
 
       <label>How to Use / Instructions</label>
-      <textarea name="instructions" placeholder="অ্যাপটি কীভাবে ব্যবহার করতে হয় লিখো।"></textarea>
+      <textarea name="instructions" placeholder="Explain how to use the app."></textarea>
 
       <div class="row">
         <div>
@@ -273,7 +273,7 @@ $("loginForm").addEventListener("submit",async e=>{
   }
 });
 
-const APK_HINT = "ফাইল বেছে নিলেই GitHub-এ আপলোড শুরু হবে · সর্বোচ্চ 95 MB";
+const APK_HINT = "Upload to GitHub starts when you pick a file · max 95 MB";
 let activeUploads = 0;
 let formSession = 0;   // changes when the form is reset or another app is opened
 let originalApp = null;
@@ -282,7 +282,7 @@ function setBusy(change){
   activeUploads += change;
   $("saveBtn").disabled = activeUploads > 0;
   $("saveBtn").textContent = activeUploads > 0
-    ? "আপলোড চলছে, অপেক্ষা করো..."
+    ? "Uploading, please wait..."
     : (editingId !== null ? "Update App" : "Publish App");
 }
 
@@ -303,7 +303,7 @@ function uploadApk(file,onProgress){
       if(xhr.status < 300 && data.success && data.url) resolve(data.url);
       else reject(new Error(data.message || "Upload failed (" + xhr.status + ")"));
     };
-    xhr.onerror = () => reject(new Error("সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করো।"));
+    xhr.onerror = () => reject(new Error("Connection lost. Please try again."));
     xhr.send(file);
   });
 }
@@ -313,12 +313,12 @@ $("apkFile").addEventListener("change",async e=>{
   if(!file) return;
 
   if(!file.name.toLowerCase().endsWith(".apk")){
-    $("apkStatus").textContent = "শুধু APK ফাইল নির্বাচন করো।";
+    $("apkStatus").textContent = "Please select an APK file.";
     e.target.value = "";
     return;
   }
   if(file.size > 95*1024*1024){
-    $("apkStatus").textContent = "APK 95 MB-এর বেশি। নিচের নিয়মে GitHub থেকে লিংক বসাও।";
+    $("apkStatus").textContent = "The APK is over 95 MB. Paste a GitHub link using the steps below.";
     e.target.value = "";
     return;
   }
@@ -335,14 +335,14 @@ $("apkFile").addEventListener("change",async e=>{
       if(session !== formSession) return;
       bar.value = percent;
       $("apkStatus").textContent = percent < 100
-        ? "APK আপলোড হচ্ছে... " + percent + "%"
-        : "GitHub-এ সংরক্ষণ হচ্ছে... অপেক্ষা করো।";
+        ? "Uploading APK... " + percent + "%"
+        : "Saving to GitHub... please wait.";
     });
     if(session !== formSession) return;
     $("appForm").elements.download_url.value = url;
-    $("apkStatus").textContent = "✅ APK আপলোড হয়েছে। Version নম্বর ঠিক আছে কি না দেখো।";
+    $("apkStatus").textContent = "✅ APK uploaded. Check that the version number is correct.";
   }catch(err){
-    if(session === formSession) $("apkStatus").textContent = "সমস্যা: " + err.message;
+    if(session === formSession) $("apkStatus").textContent = "Error: " + err.message;
   }finally{
     bar.classList.add("hidden");
     e.target.disabled = false;
@@ -351,9 +351,9 @@ $("apkFile").addEventListener("change",async e=>{
   }
 });
 
-// Cloudinary upload (শুধু ছবি)
+// Cloudinary upload (images only)
 async function uploadFile(file,type){
-  if(!adminToken) throw new Error("আগে Admin Login করো।");
+  if(!adminToken) throw new Error("Please log in first.");
 
   const body = new FormData();
   body.append("file",file);
@@ -373,7 +373,7 @@ async function uploadFile(file,type){
   }
 
   const fileUrl = data.url || data.secure_url;
-  if(!fileUrl) throw new Error("Upload URL পাওয়া যায়নি।");
+  if(!fileUrl) throw new Error("No upload URL was returned.");
   return fileUrl;
 }
 
@@ -382,26 +382,26 @@ $("iconFile").addEventListener("change",async e=>{
   if(!file) return;
 
   if(file.size > 10*1024*1024){
-    showMessage("appMessage","Logo 10 MB-এর বেশি হতে পারবে না।","error");
+    showMessage("appMessage","The logo must be 10 MB or smaller.","error");
     e.target.value = "";
     return;
   }
 
-  $("iconStatus").textContent = "Logo Upload হচ্ছে...";
+  $("iconStatus").textContent = "Uploading logo...";
   const session = formSession;
   setBusy(1);
   try{
     const url = await uploadFile(file,"image");
     if(session !== formSession) return;
     $("appForm").elements.icon_url.value = url;
-    $("iconStatus").textContent = "Logo সফলভাবে Upload হয়েছে!";
+    $("iconStatus").textContent = "Logo uploaded!";
     $("iconPreview").replaceChildren();
     const img = document.createElement("img");
     img.src = url;
     img.alt = "App logo preview";
     $("iconPreview").append(img);
   }catch(err){
-    $("iconStatus").textContent = "সমস্যা: " + err.message;
+    $("iconStatus").textContent = "Error: " + err.message;
   }finally{
     setBusy(-1);
   }
@@ -414,7 +414,7 @@ $("screenshotFiles").addEventListener("change",async e=>{
   const textarea = $("appForm").elements.screenshots;
   const urls = textarea.value.split(/\n/).map(x=>x.trim()).filter(Boolean);
 
-  $("screenshotStatus").textContent = "Screenshot Upload শুরু হয়েছে...";
+  $("screenshotStatus").textContent = "Uploading screenshots...";
   const session = formSession;
   setBusy(1);
 
@@ -423,7 +423,7 @@ $("screenshotFiles").addEventListener("change",async e=>{
       const file = files[i];
 
       if(file.size > 10*1024*1024){
-        throw new Error(file.name + " 10 MB-এর বেশি।");
+        throw new Error(file.name + " is over 10 MB.");
       }
 
       $("screenshotStatus").textContent =
@@ -436,9 +436,9 @@ $("screenshotFiles").addEventListener("change",async e=>{
     }
 
     $("screenshotStatus").textContent =
-      files.length + "টি Screenshot সফলভাবে Upload হয়েছে!";
+      files.length + " screenshot(s) uploaded!";
   }catch(err){
-    $("screenshotStatus").textContent = "সমস্যা: " + err.message;
+    $("screenshotStatus").textContent = "Error: " + err.message;
   }finally{
     e.target.value = "";
     setBusy(-1);
@@ -456,7 +456,7 @@ async function loadApps(){
     $("appList").replaceChildren();
 
     if(!currentApps.length){
-      $("appList").textContent = "এখনো কোনো অ্যাপ প্রকাশ করা হয়নি।";
+      $("appList").textContent = "No apps published yet.";
       return;
     }
 
@@ -511,13 +511,13 @@ async function loadApps(){
 function checkApkLink(platform,link){
   const needsApk = platform === "android" || platform === "both";
   if(!link){
-    return needsApk ? "Android অ্যাপের জন্য APK Download URL দিতে হবে।" : "";
+    return needsApk ? "An Android app needs an APK Download URL." : "";
   }
   try{
     const url = new URL(link);
     if(url.protocol === "https:" && url.pathname.toLowerCase().endsWith(".apk")) return "";
   }catch(e){}
-  return "APK লিংক https:// দিয়ে শুরু হবে এবং ফাইলের নাম .apk দিয়ে শেষ হবে। রিলিজ পাতার লিংক নয়, APK ফাইলের লিংক দিন।";
+  return "The APK link must start with https:// and end in .apk. Use the file link, not the release page.";
 }
 
 function toTextarea(value){
@@ -561,8 +561,8 @@ function editApp(id){
     $("iconPreview").append(img);
   }
 
-  $("iconStatus").textContent = "নতুন Logo আপলোড করলে আগেরটি পরিবর্তন হবে।";
-  $("screenshotStatus").textContent = "নতুন Screenshot আপলোড করলে URL তালিকায় যোগ হবে।";
+  $("iconStatus").textContent = "Uploading a new logo replaces the current one.";
+  $("screenshotStatus").textContent = "New screenshots are added to the list.";
 
   $("apkStatus").textContent = APK_HINT;
   $("formTitle").textContent = "✏️ Edit App: " + app.name;
@@ -582,8 +582,8 @@ function resetForm(){
   setBusy(0);
   $("cancelEdit").classList.add("hidden");
   $("iconPreview").replaceChildren();
-  $("iconStatus").textContent = "PNG, JPG, WEBP বা GIF · সর্বোচ্চ 10 MB";
-  $("screenshotStatus").textContent = "একাধিক ছবি নির্বাচন করতে পারবে। প্রতিটি ছবির সর্বোচ্চ 10 MB।";
+  $("iconStatus").textContent = "PNG, JPG, WEBP or GIF · max 10 MB";
+  $("screenshotStatus").textContent = "You can select several images, max 10 MB each.";
 }
 
 $("cancelEdit").addEventListener("click",resetForm);
@@ -591,7 +591,7 @@ $("cancelEdit").addEventListener("click",resetForm);
 async function deleteApp(id){
   const app = currentApps.find(item=>Number(item.id)===Number(id));
   if(!app) return;
-  if(!confirm('তুমি কি "' + app.name + '" অ্যাপটি মুছে ফেলতে চাও?')) return;
+  if(!confirm('Delete "' + app.name + '"?')) return;
 
   try{
     const res = await fetch(API + "/api/apps/" + id,{
@@ -606,7 +606,7 @@ async function deleteApp(id){
     }
 
     if(Number(editingId)===Number(id)) resetForm();
-    showMessage("appMessage","অ্যাপটি সফলভাবে Delete হয়েছে।","success");
+    showMessage("appMessage","App deleted.","success");
     await loadApps();
   }catch(err){
     showMessage("appMessage",err.message,"error");
@@ -635,7 +635,7 @@ $("appForm").addEventListener("submit",async e=>{
   if(editingId !== null && originalApp &&
      app.download_url !== (originalApp.download_url || "") &&
      app.version.trim() === String(originalApp.version || "").trim() &&
-     !confirm("APK লিংক বদলেছে, কিন্তু Version আগেরটাই আছে। তবুও Update করবে?")) return;
+     !confirm("The APK link changed but the version did not. Update anyway?")) return;
 
   $("saveBtn").disabled = true;
   $("saveBtn").textContent = editingId ? "Updating..." : "Publishing...";
@@ -659,7 +659,7 @@ $("appForm").addEventListener("submit",async e=>{
 
     showMessage(
       "appMessage",
-      isEditing ? "অ্যাপ সফলভাবে Update হয়েছে!" : "নতুন অ্যাপ সফলভাবে Publish হয়েছে!",
+      isEditing ? "App updated!" : "App published!",
       "success"
     );
 

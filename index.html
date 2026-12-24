@@ -128,6 +128,20 @@
     .update-all { margin-bottom:12px; }
     .nav-pill { position:relative; }
     .badge { position:absolute; top:0; right:10px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#d93025; color:#fff; font:700 10.5px/17px sans-serif; text-align:center; }
+    .popup { position:fixed; inset:0; z-index:180; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(8,10,50,.55); }
+    .popup-card { width:100%; max-width:360px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:22px; padding:22px; text-align:center; animation:sheetIn .28s ease both; }
+    .popup-card img { width:72px; height:72px; object-fit:contain; }
+    .popup-card h2 { font-size:19px; color:var(--navy); margin:8px 0 4px; }
+    .popup-card p, .popup-card li { font-size:14px; line-height:1.8; color:var(--muted); }
+    .popup-card ol { text-align:left; padding-left:20px; margin-top:8px; }
+    .popup-card .submit { width:100%; margin-top:16px; }
+    .popup-later { margin-top:10px; color:var(--muted); font-weight:600; font-size:14px; padding:6px 14px; }
+    .set-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 0; border-bottom:1px solid var(--line); }
+    .set-row b { display:block; font-size:15.5px; color:var(--navy); }
+    .set-row small { display:block; font-size:12.5px; color:var(--muted); }
+    .langs { display:flex; gap:6px; }
+    .langs button { border:1.5px solid var(--line); border-radius:18px; padding:7px 13px; font-size:13px; font-weight:700; }
+    .langs button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
     .state { grid-column:1/-1; text-align:center; color:var(--muted); padding:45px 15px; }
     .state button { margin-top:14px; background:var(--blue); color:#fff; border-radius:10px; padding:9px 20px; font-weight:600; }
     .skeleton { display:flex; align-items:center; gap:14px; padding:14px; background:#fff; border:1px solid var(--line); border-radius:16px; }
@@ -273,6 +287,9 @@
         <div class="logo-mark"><img src="./assets/apvilo-logo.png" alt="APVILO Logo"></div>
         <div class="brand">APVILO</div>
         <button id="storeInstall" hidden>Install APVILO</button>
+        <button class="icon-btn" id="settingsOpen" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
         <button class="icon-btn" id="searchOpen" aria-label="Search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         </button>
@@ -328,7 +345,14 @@
       <div id="modalBody"></div>
     </div>
   </div>
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-top"><button class="back" id="settingsClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+      <div id="settingsBody"></div>
+    </div>
+  </div>
   <div class="viewer" id="viewer"><img id="viewerImage" alt="App screenshot"></div>
+  <div class="popup" id="updatePopup" role="dialog" aria-modal="true" hidden><div class="popup-card" id="updateCard"></div></div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -378,6 +402,118 @@
           });
         }, error => console.warn("User counter unavailable:", error));
       } catch (error) { console.warn("User counter not loaded:", error); }
+    }
+
+    /* ---------- Language ---------- */
+    const BN = {
+      "Install APVILO": "APVILO ইনস্টল",
+      "Search apps and games": "অ্যাপ ও গেম খুঁজুন",
+      "Games": "গেম",
+      "Apps": "অ্যাপ",
+      "Updates": "আপডেট",
+      "Settings": "সেটিংস",
+      "Update all": "সব আপডেট করুন",
+      "Popular Games": "জনপ্রিয় গেম",
+      "Popular Apps": "জনপ্রিয় অ্যাপ",
+      "Results": "ফলাফল",
+      "All games": "সব গেম",
+      "All apps": "সব অ্যাপ",
+      "{n} results": "{n}টি ফলাফল",
+      "{n} apps": "{n}টি অ্যাপ",
+      "{n} games": "{n}টি গেম",
+      "{n} updates": "{n}টি আপডেট",
+      "Nothing found.": "কিছু পাওয়া যায়নি।",
+      "No games yet.": "এখনো কোনো গেম নেই।",
+      "No apps yet.": "এখনো কোনো অ্যাপ নেই।",
+      "All apps are up to date.": "সব অ্যাপ আপডেট আছে।",
+      "Could not load apps. Please check your internet connection.": "অ্যাপ লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।",
+      "Try again": "আবার চেষ্টা করুন",
+      "Install": "ইনস্টল",
+      "Update": "আপডেট",
+      "Open": "খুলুন",
+      "Uninstall": "আনইনস্টল",
+      "Open on web": "ওয়েবে খুলুন",
+      "Cancel": "বাতিল",
+      "Installing…": "ইনস্টল হচ্ছে…",
+      "Downloading {n}%": "ডাউনলোড হচ্ছে {n}%",
+      "Waiting": "অপেক্ষা",
+      "Waiting for network…": "ইন্টারনেটের অপেক্ষা…",
+      "New version (v{v}) is available": "নতুন ভার্সন (v{v}) এসেছে",
+      "The download continues even if you close the app or turn off the screen": "অ্যাপ বন্ধ করলেও বা স্ক্রিন অফ থাকলেও ডাউনলোড চলবে",
+      "Downloaded. Tap {b}": "ডাউনলোড শেষ, {b} চাপুন",
+      "Allow installs from APVILO in the settings that just opened, then tap Install again.": "যে সেটিংস খুলেছে সেখানে অনুমতি দিন, তারপর আবার ইনস্টল চাপুন।",
+      "Could not download the app. Please try again.": "ডাউনলোড হয়নি। আবার চেষ্টা করুন।",
+      "Download failed. Please try again.": "ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+      "Could not open this app.": "অ্যাপটি খোলা যায়নি।",
+      "Could not start uninstall.": "আনইনস্টল শুরু করা যায়নি।",
+      "No links have been added for this app.": "এই অ্যাপের কোনো লিংক দেওয়া হয়নি।",
+      "Download starting...": "ডাউনলোড শুরু হচ্ছে...",
+      "Featured": "বাছাই করা",
+      "Similar apps": "একই রকম অ্যাপ",
+      "You might also like": "আপনার ভালো লাগতে পারে",
+      "Explore more apps": "আরও অ্যাপ দেখুন",
+      "Downloads": "ডাউনলোড",
+      "Version": "ভার্সন",
+      "Updated": "আপডেট হয়েছে",
+      "review": "রিভিউ",
+      "reviews": "রিভিউ",
+      "New": "নতুন",
+      "No ratings": "রেটিং নেই",
+      "Having trouble installing?": "ইনস্টল করতে অসুবিধা হচ্ছে?",
+      "Tap Install and the app file will be downloaded.": "ইনস্টল চাপলে অ্যাপের ফাইল নেমে আসবে।",
+      "If your phone or browser warns you, choose Download anyway.": "ফোন বা ব্রাউজার সতর্ক করলে তবুও ডাউনলোড করুন চাপুন।",
+      "Open the downloaded file. If the phone asks for permission, allow it and open the file again.": "ফাইলটি খুলুন। ফোন অনুমতি চাইলে অনুমতি দিয়ে আবার খুলুন।",
+      "Tap Install to finish.": "এবার ইনস্টল চাপুন।",
+      "The words may differ slightly between phones.": "ফোনভেদে শব্দগুলো একটু আলাদা হতে পারে।",
+      "About this app": "অ্যাপ সম্পর্কে",
+      "Features": "ফিচার",
+      "How to use": "ব্যবহার পদ্ধতি",
+      "Ratings and reviews": "রেটিং ও রিভিউ",
+      "Loading...": "লোড হচ্ছে...",
+      "Could not load reviews.": "রিভিউ লোড হয়নি।",
+      "Edit your review": "আপনার রিভিউ বদলান",
+      "Rate this app": "রেটিং দিন",
+      "Your name": "আপনার নাম",
+      "Write your thoughts about this app (optional)": "অ্যাপটি কেমন লাগল লিখুন (ঐচ্ছিক)",
+      "Submit review": "রিভিউ দিন",
+      "Delete": "মুছুন",
+      "No reviews yet. Be the first to write one!": "এখনো রিভিউ নেই। প্রথমটি আপনি লিখুন!",
+      "Anonymous": "নাম নেই",
+      "You": "আপনি",
+      "Please select a star rating first.": "আগে স্টার রেটিং দিন।",
+      "Thanks! Your review has been saved.": "ধন্যবাদ! রিভিউ সেভ হয়েছে।",
+      "Could not submit your review. Please try again later.": "রিভিউ পাঠানো যায়নি। পরে চেষ্টা করুন।",
+      "Delete your review?": "রিভিউটি মুছবেন?",
+      "Your review has been deleted.": "রিভিউ মুছে ফেলা হয়েছে।",
+      "Could not delete. Please try again.": "মোছা যায়নি। আবার চেষ্টা করুন।",
+      "A new version of APVILO is available": "APVILO-র নতুন ভার্সন এসেছে",
+      "Version {v}": "ভার্সন {v}",
+      "Just this once, the old app must be removed first:": "শুধু এই একবার আগে পুরোনো অ্যাপটি মুছতে হবে:",
+      "Tap the button below to download the file.": "নিচের বাটন চেপে ফাইলটি ডাউনলোড করুন।",
+      "When it finishes, uninstall APVILO.": "ডাউনলোড শেষ হলে APVILO আনইনস্টল করুন।",
+      "Open the file from your phone's Downloads and install it.": "ফোনের Downloads থেকে ফাইলটি খুলে ইনস্টল করুন।",
+      "Update to get the new features.": "নতুন সুবিধা পেতে আপডেট করে নিন।",
+      "Download": "ডাউনলোড করুন",
+      "Later": "পরে",
+      "APVILO installed!": "APVILO ইনস্টল হয়েছে!",
+      "Language": "ভাষা",
+      "Install permission": "ইনস্টল অনুমতি",
+      "Lets APVILO install and update apps": "APVILO থেকে অ্যাপ ইনস্টল ও আপডেট করতে লাগে",
+      "Notifications": "নোটিফিকেশন",
+      "Tells you when an update is available": "নতুন আপডেট এলে জানাবে",
+      "Allowed": "চালু আছে",
+      "Allow": "চালু করুন",
+      "Check for updates": "আপডেট খুঁজুন",
+      "APVILO is up to date": "APVILO আপডেট আছে",
+      "Update APVILO to manage permissions here.": "এখান থেকে অনুমতি দিতে APVILO আপডেট করুন।",
+      "Back": "ফিরে যান"
+    };
+    let lang = "en";
+    try { if (localStorage.getItem("apvilo_lang") === "bn") lang = "bn"; } catch (error) {}
+    function T(text, vars) {
+      let out = (lang === "bn" && BN[text]) || text;
+      for (const key in vars || {}) out = out.replace("{" + key + "}", vars[key]);
+      return out;
     }
 
     let allApps = [];
@@ -438,8 +574,8 @@
     }
 
     function progLabel(percent, short, id) {
-      if (waiting[id]) return short ? "Waiting" : "Waiting for network…";
-      return percent >= 100 ? (short ? "…" : "Installing…") : (short ? percent + "%" : "Downloading " + percent + "%");
+      if (waiting[id]) return short ? T("Waiting") : T("Waiting for network…");
+      return percent >= 100 ? (short ? "…" : T("Installing…")) : (short ? percent + "%" : T("Downloading {n}%", { n: percent }));
     }
 
     function nativeState(app) {
@@ -453,20 +589,20 @@
       let main = "";
       if (progress[id] !== undefined) {
         main = `<div class="done" data-prog="${id}">${progLabel(progress[id], false, id)}</div>` +
-          (bgDownloads ? `<a class="side-action" role="button" onclick="nativeCancel(${id})">Cancel</a>` : "");
+          (bgDownloads ? `<a class="side-action" role="button" onclick="nativeCancel(${id})">${T("Cancel")}</a>` : "");
       } else if (st.installed) {
-        main = `<a class="side-action" role="button" onclick="nativeUninstall(${id})">Uninstall</a>` +
-          `<a class="${st.update ? "side-action" : "main-action"}" role="button" onclick="nativeOpen(${id})">Open</a>` +
-          (st.update ? `<a class="main-action" role="button" onclick="nativeInstall(${id})">Update</a>` : "");
+        main = `<a class="side-action" role="button" onclick="nativeUninstall(${id})">${T("Uninstall")}</a>` +
+          `<a class="${st.update ? "side-action" : "main-action"}" role="button" onclick="nativeOpen(${id})">${T("Open")}</a>` +
+          (st.update ? `<a class="main-action" role="button" onclick="nativeInstall(${id})">${T("Update")}</a>` : "");
       } else {
-        main = `<a class="main-action" role="button" onclick="nativeInstall(${id})">Install</a>` +
-          (app.appUrl ? `<a class="side-action" href="${escapeHTML(app.appUrl)}" target="_blank" rel="noopener noreferrer">Open on web</a>` : "");
+        main = `<a class="main-action" role="button" onclick="nativeInstall(${id})">${T("Install")}</a>` +
+          (app.appUrl ? `<a class="side-action" href="${escapeHTML(app.appUrl)}" target="_blank" rel="noopener noreferrer">${T("Open on web")}</a>` : "");
       }
       const note = st.update && progress[id] === undefined
-        ? `<div class="inst-note"><span>নতুন ভার্সন (v${escapeHTML(app.version)}) এসেছে</span></div>` : "";
+        ? `<div class="inst-note"><span>${T("New version (v{v}) is available", { v: escapeHTML(app.version) })}</span></div>` : "";
       let status = "";
-      if (bgDownloads && progress[id] !== undefined) status = `<div class="inst-note"><span>অ্যাপ বন্ধ করলেও বা স্ক্রিন অফ থাকলেও ডাউনলোড চলবে</span></div>`;
-      else if (downloaded[id] && (!st.installed || st.update)) status = `<div class="inst-note"><span>ডাউনলোড শেষ, ${st.update ? "Update" : "Install"} চাপুন</span></div>`;
+      if (bgDownloads && progress[id] !== undefined) status = `<div class="inst-note"><span>${T("The download continues even if you close the app or turn off the screen")}</span></div>`;
+      else if (downloaded[id] && (!st.installed || st.update)) status = `<div class="inst-note"><span>${T("Downloaded. Tap {b}", { b: T(st.update ? "Update" : "Install") })}</span></div>`;
       return `<div class="actions">${main}</div>${note}${status}`;
     }
 
@@ -474,9 +610,9 @@
       const id = Number(app.id);
       const st = nativeState(app);
       if (progress[id] !== undefined) return `<span class="qa done" data-prog="${id}" data-short="1">${progLabel(progress[id], true, id)}</span>`;
-      if (st.update) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">Update</a>`;
-      if (st.installed) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeOpen(${id})">Open</a>`;
-      return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">Install</a>`;
+      if (st.update) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">${T("Update")}</a>`;
+      if (st.installed) return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeOpen(${id})">${T("Open")}</a>`;
+      return `<a class="qa" role="button" onclick="event.stopPropagation(); nativeInstall(${id})">${T("Install")}</a>`;
     }
 
     function refreshAll() {
@@ -523,6 +659,14 @@
         await refreshInstalled();
         await checkSelfUpdate();
         await syncDownloads();
+        try {
+          const info = await NativeStore.plugin.getSettings();
+          NativeStore.plugin.setLanguage({ lang: lang }).catch(() => {});
+          if (!info.notifications && !localStorage.getItem("apvilo_asked_notify")) {
+            localStorage.setItem("apvilo_asked_notify", "1");
+            await NativeStore.plugin.enableNotifications();
+          }
+        } catch (error) {} // older APK
       } catch (error) {
         console.error("Native plugin not available:", error);
         NativeStore.ready = false;
@@ -562,7 +706,7 @@
             startedHere.add(Number(key));
           }
         }
-        if (result.failed && result.failed.length) showToast("Download failed. Please try again.");
+        if (result.failed && result.failed.length) showToast(T("Download failed. Please try again."));
         if (first || before !== snapshot()) refreshAll();
         Object.keys(progress).forEach(key => {
           document.querySelectorAll('[data-prog="' + Number(key) + '"]').forEach(el => {
@@ -606,8 +750,8 @@
           syncDownloads();
         } catch (error) {
           showToast(error && error.code === "NEEDS_PERMISSION"
-            ? "Allow installs from APVILO in the settings that just opened, then tap Install again."
-            : "Could not download the app. Please try again.");
+            ? T("Allow installs from APVILO in the settings that just opened, then tap Install again.")
+            : T("Could not download the app. Please try again."));
           syncDownloads();
         }
         return;
@@ -621,8 +765,8 @@
         watchState();
       } catch (error) {
         showToast(error && error.code === "NEEDS_PERMISSION"
-          ? "Allow installs from APVILO in the settings that just opened, then tap Install again."
-          : "Could not download the app. Please try again.");
+          ? T("Allow installs from APVILO in the settings that just opened, then tap Install again.")
+          : T("Could not download the app. Please try again."));
       } finally {
         delete progress[app.id];
         refreshAll();
@@ -644,11 +788,55 @@
       } catch (error) { console.warn("Update check failed:", error); }
     }
 
+    // APKs before this build were each signed with a different key, so Android
+    // cannot install a new one over them. Those users must uninstall once.
+    const FIRST_STABLE_BUILD = 10;
+    let popupShown = false;
+
+    function needsReinstall() {
+      const name = String((installedMap[SELF_PACKAGE] || {}).versionName || "");
+      return (Number(name.split(".")[2]) || 0) < FIRST_STABLE_BUILD;
+    }
+
+    function showUpdatePopup() {
+      const old = needsReinstall();
+      $("updateCard").innerHTML = `
+        <img src="${FALLBACK_ICON}" alt="">
+        <h2>${T("A new version of APVILO is available")}</h2>
+        <p>${T("Version {v}", { v: escapeHTML(selfApp.version) })}</p>` +
+        (old ? `<p>${T("Just this once, the old app must be removed first:")}</p>
+        <ol>
+          <li>${T("Tap the button below to download the file.")}</li>
+          <li>${T("When it finishes, uninstall APVILO.")}</li>
+          <li>${T("Open the file from your phone's Downloads and install it.")}</li>
+        </ol>` : `<p>${T("Update to get the new features.")}</p>`) +
+        `<button class="submit" onclick="acceptUpdate()">${T(old ? "Download" : "Update")}</button>
+        <button class="popup-later" onclick="closeUpdatePopup()">${T("Later")}</button>`;
+      if (!navState().popup) pushNav({ popup: true });
+      $("updatePopup").hidden = false;
+    }
+
+    function closeUpdatePopup() {
+      if ($("updatePopup").hidden) return;
+      $("updatePopup").hidden = true;
+      if (navState().popup) history.back();
+    }
+
+    function acceptUpdate() {
+      // opens in the phone's browser, so the file stays after uninstalling
+      if (needsReinstall()) { $("updatePopup").hidden = true; window.location.href = selfApp.downloadUrl; }
+      else { closeUpdatePopup(); nativeInstall(0); }
+    }
+
     function renderStoreUpdates() {
       const box = $("selfUpdate");
       const show = !!(selfApp && NativeStore.ready && nativeState(selfApp).update);
       box.hidden = !show;
-      if (show) box.innerHTML = `<div><b>APVILO-র নতুন ভার্সন এসেছে</b><small>v${escapeHTML(selfApp.version)}</small></div>${nativeQuickHTML(selfApp)}`;
+      if (show) box.innerHTML = `<div><b>${T("A new version of APVILO is available")}</b><small>v${escapeHTML(selfApp.version)}</small></div>` +
+        (needsReinstall() ? `<button class="qa" onclick="showUpdatePopup()">${T("Update")}</button>` : nativeQuickHTML(selfApp));
+      // once each time the app is opened
+      if (show && !popupShown) { popupShown = true; showUpdatePopup(); }
+      if (!show) closeUpdatePopup();
 
       const count = NativeStore.ready ? updatableApps().length : 0;
       $("updatesTab").hidden = !NativeStore.ready;
@@ -673,14 +861,14 @@
       const app = findApp(id);
       if (!app) return;
       try { await NativeStore.plugin.open({ packageName: app.packageName }); }
-      catch (error) { showToast("Could not open this app."); refreshInstalled().catch(() => {}); }
+      catch (error) { showToast(T("Could not open this app.")); refreshInstalled().catch(() => {}); }
     }
 
     async function nativeUninstall(id) {
       const app = findApp(id);
       if (!app) return;
       try { await NativeStore.plugin.uninstall({ packageName: app.packageName }); watchState(); }
-      catch (error) { showToast("Could not start uninstall."); }
+      catch (error) { showToast(T("Could not start uninstall.")); }
     }
 
     // Coming back from the installer / uninstall screen
@@ -814,19 +1002,19 @@
 
       if (app.downloadUrl) {
         if (inst && inst.version === app.version && app.packageName) {
-          main = `<a class="main-action" href="intent:#Intent;package=${escapeHTML(app.packageName)};end">Open</a>`;
+          main = `<a class="main-action" href="intent:#Intent;package=${escapeHTML(app.packageName)};end">${T("Open")}</a>`;
         } else if (inst && inst.version !== app.version) {
-          main = installLink("Update");
-          note = `<div class="inst-note"><span>নতুন ভার্সন (v${escapeHTML(app.version)}) এসেছে</span></div>`;
+          main = installLink(T("Update"));
+          note = `<div class="inst-note"><span>${T("New version (v{v}) is available", { v: escapeHTML(app.version) })}</span></div>`;
         } else {
-          main = installLink("Install");
+          main = installLink(T("Install"));
         }
       }
 
       const web = app.appUrl ? `<a class="${main ? "side-action" : "main-action"}" href="${escapeHTML(app.appUrl)}"
-          target="_blank" rel="noopener noreferrer">${main ? "Open on web" : "Open"}</a>` : "";
+          target="_blank" rel="noopener noreferrer">${T(main ? "Open on web" : "Open")}</a>` : "";
 
-      return `<div class="actions">${main + web || "<p>No links have been added for this app.</p>"}</div>${note}`;
+      return `<div class="actions">${main + web || `<p>${T("No links have been added for this app.")}</p>`}</div>${note}`;
     }
 
     function refreshActions(app) {
@@ -841,14 +1029,14 @@
       if (app.downloadUrl) {
         const inst = getInstalled(app.id);
         if (inst && inst.version === app.version && app.packageName) {
-          return `<a class="qa" href="intent:#Intent;package=${escapeHTML(app.packageName)};end" onclick="event.stopPropagation()">Open</a>`;
+          return `<a class="qa" href="intent:#Intent;package=${escapeHTML(app.packageName)};end" onclick="event.stopPropagation()">${T("Open")}</a>`;
         }
         return `<a class="qa" href="${escapeHTML(app.downloadUrl)}" rel="noopener noreferrer"
-          onclick="event.stopPropagation(); startDownload(${id})">${inst && inst.version !== app.version ? "Update" : "Install"}</a>`;
+          onclick="event.stopPropagation(); startDownload(${id})">${T(inst && inst.version !== app.version ? "Update" : "Install")}</a>`;
       }
       if (app.appUrl) {
         return `<a class="qa" href="${escapeHTML(app.appUrl)}" target="_blank" rel="noopener noreferrer"
-          onclick="event.stopPropagation()">Open</a>`;
+          onclick="event.stopPropagation()">${T("Open")}</a>`;
       }
       return "";
     }
@@ -902,7 +1090,7 @@
         $("resultsLine").textContent = "";
         $("popularBlock").hidden = true;
         $("featuredBlock").hidden = true;
-        appGrid.innerHTML = '<div class="state">Could not load apps. Please check your internet connection.<br><button onclick="loadApps()">Try again</button></div>';
+        appGrid.innerHTML = `<div class="state">${T("Could not load apps. Please check your internet connection.")}<br><button onclick="loadApps()">${T("Try again")}</button></div>`;
       }
     }
 
@@ -949,7 +1137,7 @@
       track.innerHTML = list.map((app, i) => `
         <article class="fslide t${i % 4}" data-id="${Number(app.id)}" onclick="showDetails(${Number(app.id)})">
           <div class="fs-text">
-            <span class="fs-tag">Featured</span>
+            <span class="fs-tag">${T("Featured")}</span>
             <h2>${escapeHTML(app.name)}</h2>
             <p>${escapeHTML(app.description)}</p>
             <div class="fs-foot">
@@ -1033,18 +1221,18 @@
       const popular = filtering || currentTab === "updates" ? [] : popularApps();
       $("popularBlock").hidden = popular.length < 3;
       if (popular.length >= 3) $("popularRow").innerHTML = popular.map(hcardHTML).join("");
-      $("popularTitle").textContent = currentTab === "games" ? "Popular Games" : "Popular Apps";
+      $("popularTitle").textContent = T(currentTab === "games" ? "Popular Games" : "Popular Apps");
 
-      $("listTitle").textContent = filtering ? "Results" : (currentTab === "games" ? "All games" : currentTab === "updates" ? "Updates" : "All apps");
-      $("resultsLine").textContent = filtering
-        ? `${bn(list.length)} ${list.length === 1 ? "result" : "results"}`
-        : `${bn(list.length)} ${list.length === 1 ? noun : noun + "s"}`;
+      $("listTitle").textContent = T(filtering ? "Results" : (currentTab === "games" ? "All games" : currentTab === "updates" ? "Updates" : "All apps"));
+      $("resultsLine").textContent = lang === "bn"
+        ? T(filtering ? "{n} results" : "{n} " + noun + "s", { n: bn(list.length) })
+        : `${bn(list.length)} ${filtering ? "result" : noun}${list.length === 1 ? "" : "s"}`;
       appGrid.classList.toggle("anim", animate === true);
       appGrid.innerHTML = list.length ? list.map(app => {
         const bits = [];
         if (app.ratingCount > 0) bits.push(miniRating(app));
         if (app.downloadUrl && app.downloads !== null) bits.push("⬇ " + bn(app.downloads));
-        if (!bits.length) bits.push("New");
+        if (!bits.length) bits.push(T("New"));
         return `
         <div class="app-card" style="--i:${Math.min(list.indexOf(app), 10)}" role="button" tabindex="0" onclick="showDetails(${Number(app.id)})"
           onkeydown="if(event.key==='Enter')showDetails(${Number(app.id)})">
@@ -1062,7 +1250,7 @@
             ${quickActionHTML(app)}
           </div>
         </div>`;
-      }).join("") : `<div class="state">${filtering ? "Nothing found." : (currentTab === "games" ? "No games yet." : currentTab === "updates" ? "সব অ্যাপ আপডেট আছে।" : "No apps yet.")}</div>`;
+      }).join("") : `<div class="state">${T(filtering ? "Nothing found." : (currentTab === "games" ? "No games yet." : currentTab === "updates" ? "All apps are up to date." : "No apps yet."))}</div>`;
     }
 
     function listSection(title, items) {
@@ -1080,16 +1268,16 @@
 
       let html = "";
       if (same.length) {
-        html += `<div class="section"><h3>Similar apps</h3><div class="hrow">${same.map(hcardHTML).join("")}</div></div>`;
+        html += `<div class="section"><h3>${T("Similar apps")}</h3><div class="hrow">${same.map(hcardHTML).join("")}</div></div>`;
       }
       if (more.length) {
-        html += `<div class="section"><h3>${same.length ? "You might also like" : "Explore more apps"}</h3><div class="hrow">${more.map(hcardHTML).join("")}</div></div>`;
+        html += `<div class="section"><h3>${T(same.length ? "You might also like" : "Explore more apps")}</h3><div class="hrow">${more.map(hcardHTML).join("")}</div></div>`;
       }
       return html;
     }
 
     /* ---------- Details ---------- */
-    function showDetails(id) {
+    function showDetails(id, restoring) {
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (!app) return;
 
@@ -1104,33 +1292,34 @@
         </div>
         <div class="facts">
           <div id="factRating">${ratingFact(app)}</div>
-          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${bn(app.downloads)}</b><span>Downloads</span></div>` : ""}
-          <div><b>${escapeHTML(app.version)}</b><span>Version</span></div>
-          ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>Updated</span></div>` : ""}
+          ${app.downloadUrl && app.downloads !== null ? `<div><b id="downloadCount" data-id="${Number(app.id)}">${bn(app.downloads)}</b><span>${T("Downloads")}</span></div>` : ""}
+          <div><b>${escapeHTML(app.version)}</b><span>${T("Version")}</span></div>
+          ${app.updatedAt ? `<div><b>${escapeHTML(app.updatedAt)}</b><span>${T("Updated")}</span></div>` : ""}
         </div>
         <div id="actionsBox" data-id="${Number(app.id)}">${actionsHTML(app)}</div>
         ${app.downloadUrl && !isManaged(app) ? `
           <details class="guide" id="installGuide">
-            <summary>ইনস্টল করতে অসুবিধা হচ্ছে?</summary>
+            <summary>${T("Having trouble installing?")}</summary>
             <ol>
-              <li><b>Install</b> বাটনে চাপ দিলে অ্যাপের ফাইল নেমে আসবে।</li>
-              <li>ফোন বা ব্রাউজার সতর্ক করলে <b>তবুও ডাউনলোড করুন</b> চাপুন।</li>
-              <li>ফাইলটি নামা হলে খুলুন। ফোন অনুমতি চাইলে অনুমতি দিয়ে আবার ফাইলটি খুলুন।</li>
-              <li>এবার <b>ইনস্টল</b> চাপলেই অ্যাপ বসে যাবে।</li>
+              <li>${T("Tap Install and the app file will be downloaded.")}</li>
+              <li>${T("If your phone or browser warns you, choose Download anyway.")}</li>
+              <li>${T("Open the downloaded file. If the phone asks for permission, allow it and open the file again.")}</li>
+              <li>${T("Tap Install to finish.")}</li>
             </ol>
-            <p>ফোনের মডেল ভেদে শব্দগুলো একটু অন্যরকম হতে পারে।</p>
+            <p>${T("The words may differ slightly between phones.")}</p>
           </details>` : ""}
         ${app.screenshots.length ? `<div class="section"><div class="shots">
           ${app.screenshots.map(url => `<button onclick="showImage(this)"><img src="${escapeHTML(url)}" alt="App screenshot" loading="lazy"></button>`).join("")}
         </div></div>` : ""}
-        <div class="section"><h3>About this app</h3><p>${escapeHTML(app.description)}</p></div>
-        ${listSection("Features", app.features)}
-        ${listSection("How to use", app.instructions)}
-        <div class="section" id="reviewsSection"><h3>Ratings and reviews</h3><div id="reviewsBox"><div class="muted-note">Loading...</div></div></div>
+        <div class="section"><h3>${T("About this app")}</h3><p>${escapeHTML(app.description)}</p></div>
+        ${listSection(T("Features"), app.features)}
+        ${listSection(T("How to use"), app.instructions)}
+        <div class="section" id="reviewsSection"><h3>${T("Ratings and reviews")}</h3><div id="reviewsBox"><div class="muted-note">${T("Loading...")}</div></div></div>
         ${similarSections(app)}
       `;
 
-      if (!modal.classList.contains("show")) history.pushState({ appOpen: true }, "");
+      if (!restoring && shownDetail !== Number(app.id)) pushNav({ detail: Number(app.id) });
+      shownDetail = Number(app.id);
       modal.classList.add("show");
       $("sheet").scrollTop = 0;
       document.body.style.overflow = "hidden";
@@ -1140,8 +1329,8 @@
 
     function ratingFact(app) {
       return app.ratingCount > 0
-        ? `<b>${bnRate(app.ratingAvg)} ★</b><span>${bn(app.ratingCount)} ${app.ratingCount === 1 ? "review" : "reviews"}</span>`
-        : `<b>New</b><span>No ratings</span>`;
+        ? `<b>${bnRate(app.ratingAvg)} ★</b><span>${bn(app.ratingCount)} ${T(app.ratingCount === 1 ? "review" : "reviews")}</span>`
+        : `<b>${T("New")}</b><span>${T("No ratings")}</span>`;
     }
 
     // The link itself downloads the file; this shows the guide
@@ -1153,7 +1342,7 @@
         // wait so the browser can start the download before the button changes
         setTimeout(() => { refreshActions(app); renderApps(); }, 700);
       }
-      showToast("Download starting...");
+      showToast(T("Download starting..."));
       const guide = $("installGuide");
       if (guide) guide.open = true;
     }
@@ -1179,7 +1368,7 @@
         console.error("Reviews error:", error);
         if (Number(reviewState.appId) !== Number(app.id)) return;
         const box = $("reviewsBox");
-        if (box) box.innerHTML = `<div class="muted-note">Could not load reviews.<button onclick="loadReviews(allApps.find(a=>Number(a.id)===${Number(app.id)}))">Try again</button></div>`;
+        if (box) box.innerHTML = `<div class="muted-note">${T("Could not load reviews.")}<button onclick="loadReviews(allApps.find(a=>Number(a.id)===${Number(app.id)}))">${T("Try again")}</button></div>`;
       }
     }
 
@@ -1218,33 +1407,33 @@
           <div class="big-score">
             <strong>${total ? bnRate(summary.avg) : "—"}</strong>
             ${starsHTML(summary.avg)}
-            <small>${bn(total)} ${total === 1 ? "review" : "reviews"}</small>
+            <small>${bn(total)} ${T(total === 1 ? "review" : "reviews")}</small>
           </div>
           <div class="bars">${bars}</div>
         </div>
 
         <div class="write">
-          <h4>${mine ? "Edit your review" : "Rate this app"}</h4>
+          <h4>${T(mine ? "Edit your review" : "Rate this app")}</h4>
           <div class="pick" id="starPick">${pickStars}</div>
-          <input id="rvName" type="text" maxlength="40" placeholder="Your name" value="${escapeHTML(mine ? mine.name : savedName)}">
-          <textarea id="rvText" maxlength="500" placeholder="Write your thoughts about this app (optional)">${escapeHTML(mine ? mine.comment : "")}</textarea>
+          <input id="rvName" type="text" maxlength="40" placeholder="${T("Your name")}" value="${escapeHTML(mine ? mine.name : savedName)}">
+          <textarea id="rvText" maxlength="500" placeholder="${T("Write your thoughts about this app (optional)")}">${escapeHTML(mine ? mine.comment : "")}</textarea>
           <div class="row">
-            <button class="submit" id="rvSubmit" onclick="submitReview(${Number(app.id)})">${mine ? "Update" : "Submit review"}</button>
-            ${mine ? `<button class="linkbtn" onclick="deleteReview(${Number(app.id)})">Delete</button>` : ""}
+            <button class="submit" id="rvSubmit" onclick="submitReview(${Number(app.id)})">${T(mine ? "Update" : "Submit review")}</button>
+            ${mine ? `<button class="linkbtn" onclick="deleteReview(${Number(app.id)})">${T("Delete")}</button>` : ""}
           </div>
         </div>
 
         <div style="margin-top:10px">
-          ${reviews.length ? reviews.map(reviewHTML).join("") : '<div class="muted-note">No reviews yet. Be the first to write one!</div>'}
+          ${reviews.length ? reviews.map(reviewHTML).join("") : `<div class="muted-note">${T("No reviews yet. Be the first to write one!")}</div>`}
         </div>`;
     }
 
     function reviewHTML(item) {
-      const name = String(item.name || "Anonymous");
+      const name = String(item.name || T("Anonymous"));
       return `<div class="review">
         <div class="rv-head">
           <div class="avatar">${escapeHTML(Array.from(name)[0] || "?")}</div>
-          <b>${escapeHTML(name)}</b>${item.mine ? '<span class="you">You</span>' : ""}
+          <b>${escapeHTML(name)}</b>${item.mine ? `<span class="you">${T("You")}</span>` : ""}
         </div>
         <div class="rv-meta">${starsHTML(item.rating)}<small>${escapeHTML(formatDate(item.updated_at || item.created_at))}</small></div>
         ${item.comment ? `<p>${escapeHTML(item.comment)}</p>` : ""}
@@ -1259,7 +1448,7 @@
     async function submitReview(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
       if (!app) return;
-      if (!reviewState.pick) { showToast("Please select a star rating first."); return; }
+      if (!reviewState.pick) { showToast(T("Please select a star rating first.")); return; }
 
       const name = $("rvName").value.trim();
       const comment = $("rvText").value.trim();
@@ -1275,75 +1464,98 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data.success !== true) throw new Error(data.error || "failed");
         try { if (name) localStorage.setItem("mumin_reviewer_name", name); } catch (error) {}
-        showToast("Thanks! Your review has been saved.");
+        showToast(T("Thanks! Your review has been saved."));
         await loadReviews(app);
       } catch (error) {
         console.error("Submit review error:", error);
-        showToast("Could not submit your review. Please try again later.");
+        showToast(T("Could not submit your review. Please try again later."));
         button.disabled = false;
       }
     }
 
     async function deleteReview(id) {
       const app = allApps.find(item => Number(item.id) === Number(id));
-      if (!app || !confirm("Delete your review?")) return;
+      if (!app || !confirm(T("Delete your review?"))) return;
       try {
         const response = await fetch(`${API_URL}/${Number(app.id)}/reviews?device=${encodeURIComponent(deviceId())}`, { method: "DELETE" });
         if (!response.ok) throw new Error("failed");
-        showToast("Your review has been deleted.");
+        showToast(T("Your review has been deleted."));
         await loadReviews(app);
       } catch (error) {
-        showToast("Could not delete. Please try again.");
+        showToast(T("Could not delete. Please try again."));
       }
     }
 
     /* ---------- Viewer / modal ---------- */
+    // Every screen is a history entry, so the phone's back button goes one step back
+    let shownDetail = null;
+    function navState() { return history.state || {}; }
+    function pushNav(change) {
+      history.pushState(Object.assign({ tab: currentTab }, navState(), { viewer: false, popup: false }, change), "");
+    }
+
     function showImage(button) {
       $("viewerImage").src = button.querySelector("img").src;
       $("viewer").classList.add("show");
+      pushNav({ viewer: true });
     }
 
     function hideDetails() {
+      shownDetail = null;
       modal.classList.remove("show");
-      $("viewer").classList.remove("show");
-      document.body.style.overflow = "";
     }
 
-    // Going through history makes the phone's back button close the app page
     function closeModal() {
-      if (history.state && history.state.appOpen) history.back();
-      else hideDetails();
+      if (navState().detail) history.back();
+      else { hideDetails(); document.body.style.overflow = ""; }
     }
 
-    window.addEventListener("popstate", hideDetails);
+    window.addEventListener("popstate", event => {
+      const state = event.state || {};
+      $("viewer").classList.toggle("show", !!state.viewer);
+      $("updatePopup").hidden = !state.popup;
+      $("settingsModal").classList.toggle("show", !!state.settings);
+      if ((state.tab || "apps") !== currentTab) applyTab(state.tab || "apps");
+      if (state.search && !searchOpen) applySearch();
+      else if (!state.search && searchOpen) applyCloseSearch();
+      if (!state.detail) hideDetails();
+      else if (Number(state.detail) !== shownDetail) showDetails(state.detail, true);
+      document.body.style.overflow = state.detail || state.settings ? "hidden" : "";
+    });
     $("modalClose").addEventListener("click", closeModal);
-    $("viewer").addEventListener("click", () => $("viewer").classList.remove("show"));
+    $("viewer").addEventListener("click", () => history.back());
     modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
     document.addEventListener("keydown", event => {
-      if (event.key !== "Escape") return;
-      if ($("viewer").classList.contains("show")) $("viewer").classList.remove("show");
-      else if (modal.classList.contains("show")) closeModal();
-      else if (searchOpen) closeSearch();
+      const state = navState();
+      if (event.key === "Escape" && (state.viewer || state.popup || state.settings || state.detail || state.search)) history.back();
     });
     /* ---------- Tabs and search ---------- */
-    function setTab(tab) {
-      if (tab === currentTab && !searchOpen) return;
+    function applyTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-      if (searchOpen) closeSearch(true);
+      if (searchOpen) applyCloseSearch(true);
       renderFeatured();
       renderApps(true);
       const main = document.querySelector("main");
       main.classList.remove("fade"); void main.offsetWidth; main.classList.add("fade");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function openSearch() {
+    function setTab(tab) {
+      if (tab === currentTab && !searchOpen) return;
+      pushNav({ tab: tab, search: false, detail: null, settings: false });
+      applyTab(tab);
+    }
+    function applySearch() {
       searchOpen = true;
       $("barMain").hidden = true;
       $("barSearch").hidden = false;
+    }
+    function openSearch() {
+      pushNav({ search: true });
+      applySearch();
       searchInput.focus();
     }
-    function closeSearch(skipRender) {
+    function applyCloseSearch(skipRender) {
       searchOpen = false;
       searchInput.value = "";
       $("searchClear").hidden = true;
@@ -1351,6 +1563,73 @@
       $("barMain").hidden = false;
       if (skipRender !== true) renderApps(true);
     }
+    function closeSearch() {
+      if (navState().search) history.back();
+      else applyCloseSearch();
+    }
+
+    /* ---------- Settings ---------- */
+    async function renderSettings() {
+      let info = null;
+      if (NativeStore.plugin) {
+        try { info = await NativeStore.plugin.getSettings(); } catch (error) {} // older APK
+      }
+      const row = (title, help, control) =>
+        `<div class="set-row"><div><b>${title}</b>${help ? `<small>${help}</small>` : ""}</div>${control}</div>`;
+      const permission = (on, action) => on ? `<span class="qa done">✓ ${T("Allowed")}</span>`
+        : `<button class="qa" onclick="${action}">${T("Allow")}</button>`;
+      let html = `<h1>${T("Settings")}</h1>` + row(T("Language"), "", `<div class="langs">
+          <button class="${lang === "en" ? "on" : ""}" onclick="setLanguage('en')">English</button>
+          <button class="${lang === "bn" ? "on" : ""}" onclick="setLanguage('bn')">বাংলা</button></div>`);
+      if (info) {
+        html += row(T("Install permission"), T("Lets APVILO install and update apps"), permission(info.canInstall, "allowInstall()")) +
+          row(T("Notifications"), T("Tells you when an update is available"), permission(info.notifications, "allowNotifications()")) +
+          row("APVILO", T("Version {v}", { v: escapeHTML(info.version) }), `<button class="qa" onclick="checkNow()">${T("Check for updates")}</button>`);
+      } else if (NativeStore.plugin) {
+        html += `<div class="muted-note">${T("Update APVILO to manage permissions here.")}</div>`;
+      }
+      $("settingsBody").innerHTML = html;
+    }
+    function openSettings() {
+      pushNav({ settings: true });
+      $("settingsModal").classList.add("show");
+      document.body.style.overflow = "hidden";
+      renderSettings();
+    }
+    function allowInstall() { NativeStore.plugin.openInstallSettings().catch(() => {}); }
+    function allowNotifications() { NativeStore.plugin.enableNotifications().catch(() => {}).then(renderSettings); }
+    async function checkNow() {
+      await checkSelfUpdate();
+      if (selfApp && nativeState(selfApp).update) showUpdatePopup();
+      else showToast(T("APVILO is up to date"));
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      $("storeInstall").textContent = T("Install APVILO");
+      searchInput.placeholder = T("Search apps and games");
+      document.querySelector('[data-tab="games"] > span:last-child').textContent = T("Games");
+      document.querySelector('[data-tab="apps"] > span:last-child').textContent = T("Apps");
+      $("updatesTab").lastElementChild.textContent = T("Updates");
+      $("updateAll").textContent = T("Update all");
+      if (NativeStore.plugin && NativeStore.plugin.setLanguage) NativeStore.plugin.setLanguage({ lang: lang }).catch(() => {});
+    }
+    function setLanguage(value) {
+      lang = value;
+      try { localStorage.setItem("apvilo_lang", value); } catch (error) {}
+      applyLanguage();
+      if (allApps.length) { renderFeatured(); renderApps(); }
+      renderSettings();
+    }
+    // Coming back from the phone's settings screens
+    function refreshSettings() {
+      if (!document.hidden && $("settingsModal").classList.contains("show")) renderSettings();
+    }
+    document.addEventListener("visibilitychange", refreshSettings);
+    window.addEventListener("focus", refreshSettings);
+    $("settingsOpen").addEventListener("click", openSettings);
+    $("settingsClose").addEventListener("click", () => history.back());
+    history.replaceState({ tab: "apps" }, "");
     document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
     $("searchOpen").addEventListener("click", openSearch);
     $("updateAll").addEventListener("click", updateAll);
@@ -1389,7 +1668,7 @@
     });
 
     $("storeInstall").addEventListener("click", async () => {
-      if (offerApk) { showToast("Download starting..."); window.location.href = APK_URL; return; }
+      if (offerApk) { showToast(T("Download starting...")); window.location.href = APK_URL; return; }
       if (!deferredInstallPrompt) return;
       const prompt = deferredInstallPrompt;
       deferredInstallPrompt = null;
@@ -1400,7 +1679,7 @@
 
     window.addEventListener("appinstalled", () => {
       $("storeInstall").hidden = true;
-      showToast("APVILO installed!");
+      showToast(T("APVILO installed!"));
     });
 
     if ("serviceWorker" in navigator) {
@@ -1409,6 +1688,7 @@
       });
     }
 
+    applyLanguage();
     loadApps();
   </script>
 </body>
