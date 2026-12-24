@@ -122,6 +122,12 @@
     .ac-desc { font-size:13.5px; line-height:1.55; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:42px; }
     .ac-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .ac-meta { font-size:12.5px; color:var(--muted); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .notice { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--tint); border-radius:14px; padding:12px 14px; margin-bottom:16px; }
+    .notice b { display:block; color:var(--navy); font-size:14.5px; }
+    .notice small { display:block; color:var(--muted); font-size:12.5px; }
+    .update-all { margin-bottom:12px; }
+    .nav-pill { position:relative; }
+    .badge { position:absolute; top:0; right:10px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#d93025; color:#fff; font:700 10.5px/17px sans-serif; text-align:center; }
     .state { grid-column:1/-1; text-align:center; color:var(--muted); padding:45px 15px; }
     .state button { margin-top:14px; background:var(--blue); color:#fff; border-radius:10px; padding:9px 20px; font-weight:600; }
     .skeleton { display:flex; align-items:center; gap:14px; padding:14px; background:#fff; border:1px solid var(--line); border-radius:16px; }
@@ -284,6 +290,7 @@
   </header>
 
   <main class="wrap">
+    <div class="notice" id="selfUpdate" hidden></div>
     <section id="featuredBlock" class="featured" hidden>
       <div class="feat-track" id="featTrack"></div>
       <div class="feat-dots" id="featDots"></div>
@@ -294,6 +301,7 @@
     </div>
     <h1 id="listTitle">Apps</h1>
     <div class="results-line" id="resultsLine"></div>
+    <button class="submit update-all" id="updateAll" hidden>Update all</button>
     <div class="app-grid" id="appGrid"></div>
   </main>
 
@@ -306,6 +314,10 @@
       <button class="nav-btn active" data-tab="apps" aria-label="Apps">
         <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.7"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.7"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.7"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.7"/></svg></span>
         <span>Apps</span>
+      </button>
+      <button class="nav-btn" data-tab="updates" id="updatesTab" aria-label="Updates" hidden>
+        <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><i class="badge" id="updateBadge" hidden></i></span>
+        <span>Updates</span>
       </button>
     </div>
   </nav>
@@ -372,7 +384,9 @@
     let currentTab = "apps";   // "apps" or "games"
     let searchOpen = false;
     const isGame = app => /^(games?|গেমস?|গেম)$/i.test(String(app.category || "").trim());
-    const tabApps = () => allApps.filter(app => currentTab === "games" ? isGame(app) : !isGame(app));
+    const updatableApps = () => allApps.filter(app => isManaged(app) && nativeState(app).update);
+    const tabApps = () => currentTab === "updates" ? updatableApps()
+      : allApps.filter(app => currentTab === "games" ? isGame(app) : !isGame(app));
     let deferredInstallPrompt = null;
 
     const $ = id => document.getElementById(id);
@@ -401,8 +415,15 @@
     const startedHere = new Set(); // downloads that should open the installer when done
     let downloadTimer = null;
     let syncing = false;
+    let installerBusy = false;   // only one install screen at a time
 
-    function findApp(id) { return allApps.find(item => Number(item.id) === Number(id)); }
+    // APVILO itself is handled like an app with id 0
+    const SELF_PACKAGE = "com.muminalmujahid.apvilo";
+    let selfApp = null;
+    function findApp(id) {
+      if (selfApp && Number(id) === 0) return selfApp;
+      return allApps.find(item => Number(item.id) === Number(id));
+    }
     function isManaged(app) { return !!(NativeStore.ready && app.packageName && app.downloadUrl); }
 
     // true when version a is newer than version b
@@ -466,7 +487,7 @@
 
     async function refreshInstalled() {
       if (!NativeStore.plugin) return false;
-      const packages = allApps.filter(app => app.packageName && app.downloadUrl).map(app => app.packageName);
+      const packages = allApps.filter(app => app.packageName && app.downloadUrl).map(app => app.packageName).concat(SELF_PACKAGE);
       const before = JSON.stringify(installedMap);
       const result = await NativeStore.plugin.getInstalled({ packages: packages });
       installedMap = (result && result.results) || {};
@@ -482,7 +503,7 @@
       watchTimer = setInterval(async () => {
         let changed = false;
         try { changed = await refreshInstalled(); } catch (error) {}
-        if (changed) syncDownloads();   // deletes the APK after installing
+        if (changed) { installerBusy = false; syncDownloads(); }   // deletes the APK after installing
         if (changed || ++tries > 45) clearInterval(watchTimer);
       }, 2000);
     }
@@ -500,6 +521,7 @@
           });
         }
         await refreshInstalled();
+        await checkSelfUpdate();
         await syncDownloads();
       } catch (error) {
         console.error("Native plugin not available:", error);
@@ -533,7 +555,7 @@
               continue;
             }
             downloaded[app.id] = true;
-            if (!openNow && !document.hidden && startedHere.has(Number(key))) openNow = app;
+            if (!openNow && !installerBusy && !document.hidden && startedHere.has(Number(key))) openNow = app;
           } else {
             progress[app.id] = Math.min(item.percent, 99);
             if (item.state === "waiting") waiting[app.id] = true;
@@ -551,6 +573,7 @@
         if (Object.keys(progress).length) downloadTimer = setTimeout(syncDownloads, 1000);
         if (openNow) {
           startedHere.delete(Number(openNow.id));
+          installerBusy = true;
           setTimeout(() => nativeInstall(openNow.id), 0);
         }
       } finally {
@@ -575,7 +598,7 @@
       if (bgDownloads) {
         try {
           const result = await NativeStore.plugin.install(request);
-          if (result.state === "installer") { watchState(); return; }
+          if (result.state === "installer") { installerBusy = true; watchState(); return; }
           if (result.state === "started" && app.downloads !== null) countDownload(app);
           startedHere.add(Number(app.id));
           progress[app.id] = 0;
@@ -606,6 +629,46 @@
       }
     }
 
+    /* ---------- APVILO's own update ---------- */
+    // Release tags are "apk-<number>" and the APK built with them has versionName "1.0.<number>"
+    async function checkSelfUpdate() {
+      try {
+        const response = await fetch("https://api.github.com/repos/muminalmujahid1/apvilo-android/releases/latest", { cache: "no-store" });
+        if (!response.ok) return;
+        const tag = String((await response.json()).tag_name || "");
+        const match = /^apk-(\d+)$/.exec(tag);
+        if (!match) return;
+        selfApp = { id: 0, name: "APVILO", version: "1.0." + match[1], packageName: SELF_PACKAGE, downloads: null, appUrl: "",
+          downloadUrl: "https://github.com/muminalmujahid1/apvilo-android/releases/download/" + tag + "/apvilo.apk" };
+        refreshAll();
+      } catch (error) { console.warn("Update check failed:", error); }
+    }
+
+    function renderStoreUpdates() {
+      const box = $("selfUpdate");
+      const show = !!(selfApp && NativeStore.ready && nativeState(selfApp).update);
+      box.hidden = !show;
+      if (show) box.innerHTML = `<div><b>APVILO-র নতুন ভার্সন এসেছে</b><small>v${escapeHTML(selfApp.version)}</small></div>${nativeQuickHTML(selfApp)}`;
+
+      const count = NativeStore.ready ? updatableApps().length : 0;
+      $("updatesTab").hidden = !NativeStore.ready;
+      $("updateBadge").hidden = count === 0;
+      $("updateBadge").textContent = count;
+      // needs background downloads, so only on the new APK
+      $("updateAll").hidden = !(currentTab === "updates" && !searchOpen && bgDownloads &&
+        updatableApps().some(app => progress[app.id] === undefined && !downloaded[app.id]));
+    }
+
+    async function updateAll() {
+      const button = $("updateAll");
+      button.disabled = true;
+      try {
+        for (const app of updatableApps()) {
+          if (progress[app.id] === undefined && !downloaded[app.id]) await nativeInstall(app.id);
+        }
+      } finally { button.disabled = false; }
+    }
+
     async function nativeOpen(id) {
       const app = findApp(id);
       if (!app) return;
@@ -621,7 +684,7 @@
     }
 
     // Coming back from the installer / uninstall screen
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && NativeStore.ready) refreshInstalled().catch(() => {}).then(syncDownloads); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) installerBusy = false; if (!document.hidden && NativeStore.ready) refreshInstalled().catch(() => {}).then(syncDownloads); });
     window.addEventListener("focus", () => { if (NativeStore.ready) refreshInstalled().catch(() => {}); });
     const appGrid = $("appGrid");
     const searchInput = $("searchInput");
@@ -960,18 +1023,19 @@
       const list = filtering
         ? allApps.filter(app => [app.name, app.description, app.category, app.developer].join(" ").toLowerCase().includes(term))
         : tabApps();
-      const noun = currentTab === "games" ? "game" : "app";
+      const noun = currentTab === "games" ? "game" : currentTab === "updates" ? "update" : "app";
+      renderStoreUpdates();
 
       // Banners and popular row: only on the plain tab view
-      $("featuredBlock").hidden = filtering || $("featTrack").children.length === 0;
+      $("featuredBlock").hidden = filtering || currentTab === "updates" || $("featTrack").children.length === 0;
       refreshFeaturedActions();
 
-      const popular = filtering ? [] : popularApps();
+      const popular = filtering || currentTab === "updates" ? [] : popularApps();
       $("popularBlock").hidden = popular.length < 3;
       if (popular.length >= 3) $("popularRow").innerHTML = popular.map(hcardHTML).join("");
       $("popularTitle").textContent = currentTab === "games" ? "Popular Games" : "Popular Apps";
 
-      $("listTitle").textContent = filtering ? "Results" : (currentTab === "games" ? "All games" : "All apps");
+      $("listTitle").textContent = filtering ? "Results" : (currentTab === "games" ? "All games" : currentTab === "updates" ? "Updates" : "All apps");
       $("resultsLine").textContent = filtering
         ? `${bn(list.length)} ${list.length === 1 ? "result" : "results"}`
         : `${bn(list.length)} ${list.length === 1 ? noun : noun + "s"}`;
@@ -998,7 +1062,7 @@
             ${quickActionHTML(app)}
           </div>
         </div>`;
-      }).join("") : `<div class="state">${filtering ? "Nothing found." : (currentTab === "games" ? "No games yet." : "No apps yet.")}</div>`;
+      }).join("") : `<div class="state">${filtering ? "Nothing found." : (currentTab === "games" ? "No games yet." : currentTab === "updates" ? "সব অ্যাপ আপডেট আছে।" : "No apps yet.")}</div>`;
     }
 
     function listSection(title, items) {
@@ -1289,6 +1353,7 @@
     }
     document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
     $("searchOpen").addEventListener("click", openSearch);
+    $("updateAll").addEventListener("click", updateAll);
     $("searchClose").addEventListener("click", () => closeSearch());
     $("searchClear").addEventListener("click", () => { searchInput.value = ""; $("searchClear").hidden = true; searchInput.focus(); renderApps(false); });
     searchInput.addEventListener("input", () => { $("searchClear").hidden = searchInput.value === ""; renderApps(false); });
