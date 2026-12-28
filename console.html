@@ -4,107 +4,191 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APVILO Developer Console</title>
+<meta name="description" content="Publish your Android apps on APVILO.">
 <link rel="icon" href="./assets/apvilo-logo.png">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f7fb;color:#14183a;line-height:1.5}
-header{background:#fff;border-bottom:1px solid #e3e6f0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand{font-weight:800;color:#141a5c;font-size:18px}
-main{max-width:620px;margin:0 auto;padding:16px}
-.card{background:#fff;border:1px solid #e3e6f0;border-radius:16px;padding:20px;margin-bottom:16px}
-h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 8px}
-label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-input,textarea,select{width:100%;padding:11px 12px;border:1.5px solid #d5d9e8;border-radius:10px;font:inherit}
-input:focus,textarea:focus{outline:none;border-color:#2536e0}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:auto;margin-top:5px}
-button{border:0;border-radius:22px;padding:11px 20px;font:inherit;font-weight:700;background:#2536e0;color:#fff;cursor:pointer}
-button.plain{background:#eef0fb;color:#141a5c;padding:8px 14px;font-size:14px}
-button:disabled{opacity:.6}
-ul{padding-left:20px;margin:8px 0}
-.muted{color:#636a85;font-size:14px}
-.status{border-radius:12px;padding:12px 14px;margin-bottom:16px;font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#14183a;--muted:#646b87;--line:#e4e7f2;--blue:#2536e0;--navy:#111750;--soft:#f5f6fc}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--soft);color:var(--ink);line-height:1.55}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);letter-spacing:.3px}
+.brand i{width:40px;height:27px;overflow:hidden;display:block}.brand img{width:56px;height:56px;margin:-9px 0 0 -9px;display:block}
+.brand span{font-weight:500;color:var(--muted)}
+.user{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+button,.btn{border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:wait}
+button.plain{background:#fff;color:var(--navy);border:1px solid var(--line);padding:8px 14px;font-size:14px}
+h1{font-size:25px;letter-spacing:-.01em}h2{font-size:18px}h3{font-size:15px}
+.muted{color:var(--muted);font-size:14px}
+.hero{background:linear-gradient(135deg,#111750,#2536e0 70%,#5b2fd0);color:#fff;text-align:center;padding:80px 20px}
+.hero h1{font-size:clamp(28px,5vw,44px);max-width:720px;margin:0 auto 14px}
+.hero p{max-width:540px;margin:0 auto 26px;opacity:.88}
+.hero button{background:#fff;color:var(--navy);padding:14px 28px}
+.hero small{display:block;margin-top:14px;opacity:.7}
+.steps{max-width:960px;margin:-34px auto 50px;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.steps b{display:inline-flex;width:32px;height:32px;border-radius:50%;background:#e9ebff;color:var(--blue);align-items:center;justify-content:center;margin-bottom:10px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 64px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+nav button{background:none;color:var(--muted);text-align:left;font-weight:600;padding:11px 14px}
+nav button.on{background:#e9ebff;color:var(--blue)}
+.content{padding:28px;max-width:940px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.stats .card strong{display:block;font-size:30px;line-height:1.2;color:var(--navy)}
+.content>*>.card,form>.card{margin-bottom:16px}
+.status{border-radius:12px;padding:13px 16px;margin-bottom:20px;font-weight:600}
 .pending{background:#fff4d6;color:#7a5600}.verified{background:#ddf6e8;color:#0d6b3b}
 .rejected,.suspended,.error{background:#fde4e7;color:#8f1d2c}
-#message{margin-top:12px;border-radius:10px;padding:10px 12px}
-#message:empty{display:none}
-.item{border:1px solid #e3e6f0;border-radius:12px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
-.item img{width:48px;height:48px;border-radius:10px;object-fit:cover;float:left;margin-right:10px}
-.item div.actions{clear:both;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
-progress{width:100%}
-[hidden]{display:none!important}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input,textarea,select{width:100%;padding:11px 13px;border:1.5px solid #d6dae9;border-radius:10px;font:inherit;background:#fff;color:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,54,224,.12)}
+input[readonly]{background:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+input[type=file]{border-style:dashed;padding:14px;cursor:pointer}
+.previews{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.previews img{height:96px;border-radius:12px;border:1px solid var(--line)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:auto;margin-top:5px}
+ul{padding-left:20px;margin:10px 0}li{margin:5px 0}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.item img{width:56px;height:56px;border-radius:14px;object-fit:cover;background:var(--soft)}
+.info{flex:1;min-width:180px;overflow-wrap:anywhere}.info div{font-size:13.5px;color:var(--muted)}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;margin-left:8px}
+.b-draft{background:#eceef5;color:#4a5070}.b-pending,.b-publishing{background:#fff4d6;color:#7a5600}
+.b-rejected{background:#fde4e7;color:#8f1d2c}.b-published{background:#ddf6e8;color:#0d6b3b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+progress{width:100%;height:12px;accent-color:var(--blue)}
+#message{margin-top:12px;border-radius:10px;padding:10px 12px}#message:empty{display:none}
+@media(max-width:760px){.shell{display:block}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{white-space:nowrap}
+.content{padding:16px}.two{grid-template-columns:1fr}.top{padding:0 14px}#userEmail,.brand span{display:none}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">APVILO Developer Console</div>
-  <button id="signOut" class="plain" hidden>Sign out</button>
+<header class="top">
+  <div class="brand"><i><img src="./assets/apvilo-logo.png" alt=""></i>APVILO <span>Developer Console</span></div>
+  <div class="user"><span id="userEmail"></span><button id="signOut" class="plain" hidden>Sign out</button></div>
 </header>
-<main>
-  <section id="welcome" class="card">
-    <h1>Publish your apps on APVILO</h1>
-    <p>Create a free developer account. Every account is reviewed before it can publish.</p>
-    <button id="signIn">Sign in with Google</button>
-    <p class="muted">Open this page in Chrome or another browser, not inside the APVILO app.</p>
-  </section>
 
-  <section id="account" hidden>
+<section id="welcome">
+  <div class="hero">
+    <h1>Publish your Android apps on APVILO</h1>
+    <p>A free developer account to submit apps, send updates and follow your downloads. Every app is reviewed before it goes live.</p>
+    <button id="signIn">Sign in with Google</button>
+    <small>Open this page in Chrome or another browser, not inside the APVILO app.</small>
+  </div>
+  <div class="steps">
+    <div class="card"><b>1</b><h3>Create your account</h3><p class="muted">Sign in and tell us your developer name and contact email.</p></div>
+    <div class="card"><b>2</b><h3>Get verified</h3><p class="muted">We check your profile. Verification is free.</p></div>
+    <div class="card"><b>3</b><h3>Submit your app</h3><p class="muted">Upload the APK and store details. Once approved, it is live.</p></div>
+  </div>
+</section>
+
+<div id="account" class="shell" hidden>
+  <nav>
+    <button type="button" data-view="home" class="on">Dashboard</button>
+    <button type="button" data-view="apps">My apps</button>
+    <button type="button" data-view="profileView">Developer profile</button>
+    <button type="button" data-view="policy">Policies</button>
+  </nav>
+  <main class="content">
     <div id="status" class="status" hidden></div>
-    <div id="apps" hidden>
-      <div class="card">
-        <h2>My apps</h2>
-        <div id="appList" class="muted">Loading...</div>
-        <p><button id="newApp" type="button">New app</button></p>
+
+    <section id="home">
+      <div class="head"><h1>Dashboard</h1></div>
+      <div class="stats">
+        <div class="card"><span class="muted">Published apps</span><strong id="sPublished">0</strong></div>
+        <div class="card"><span class="muted">In review</span><strong id="sReview">0</strong></div>
+        <div class="card"><span class="muted">Needs your action</span><strong id="sAction">0</strong></div>
+        <div class="card"><span class="muted">Total downloads</span><strong id="sDownloads">0</strong></div>
       </div>
-      <form id="appForm" class="card" hidden>
-        <h2 id="appTitle">New app</h2>
-        <label for="a_name">App name</label>
-        <input id="a_name" required minlength="2" maxlength="50">
-        <label for="a_package_name">Package name (same as inside the APK)</label>
-        <input id="a_package_name" required placeholder="com.company.app" autocapitalize="none" spellcheck="false">
-        <label for="a_version">Version</label>
-        <input id="a_version" required maxlength="30" placeholder="1.0.0">
-        <label for="a_category">Category</label>
-        <select id="a_category" required><option value="">Choose...</option></select>
-        <label for="a_description">Description (at least 20 characters)</label>
-        <textarea id="a_description" required minlength="20" maxlength="4000" rows="5"></textarea>
-        <label for="iconFile">App icon (PNG, JPG or WEBP)</label>
-        <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
-        <label for="shotFiles">Screenshots (up to 8)</label>
-        <input id="shotFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple>
-        <p class="muted" id="kept"></p>
-        <label for="apkFile">APK file (up to 95 MB)</label>
-        <input id="apkFile" type="file" accept=".apk">
-        <progress id="progress" max="100" value="0" hidden></progress>
-        <p><button id="sendApp" type="submit">Submit for review</button>
-           <button id="closeApp" type="button" class="plain">Cancel</button></p>
-        <p class="muted" id="appMessage"></p>
+      <div class="card">
+        <h2>Before you submit</h2>
+        <ul class="muted">
+          <li>A signed APK, 95 MB or less. Keep your signing key safe: updates must use the same key.</li>
+          <li>The exact package name of the APK.</li>
+          <li>A square icon, a clear description and a few screenshots.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="apps" hidden>
+      <div id="locked" class="card empty">Your account must be verified before you can publish. Check your developer profile.</div>
+      <div id="appsBody" hidden>
+        <div id="listView">
+          <div class="head"><h1>My apps</h1><button id="newApp" type="button">+ New app</button></div>
+          <div id="appList" class="muted">Loading...</div>
+        </div>
+        <form id="appForm" hidden>
+          <div class="head"><h1 id="appTitle">New app</h1><button id="closeApp" type="button" class="plain">Back to my apps</button></div>
+          <div class="card">
+            <h2>1. App details</h2>
+            <label for="a_name">App name</label>
+            <input id="a_name" required minlength="2" maxlength="50">
+            <label for="a_description">Description (at least 20 characters)</label>
+            <textarea id="a_description" required minlength="20" maxlength="4000" rows="6"></textarea>
+            <label for="a_category">Category</label>
+            <select id="a_category" required><option value="">Choose...</option></select>
+          </div>
+          <div class="card">
+            <h2>2. Graphics</h2>
+            <label for="iconFile">App icon (PNG, JPG or WEBP)</label>
+            <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <div class="previews" id="iconPreview"></div>
+            <label for="shotFiles">Screenshots (up to 8)</label>
+            <input id="shotFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+            <div class="previews" id="shotPreview"></div>
+            <p class="muted" id="kept"></p>
+          </div>
+          <div class="card">
+            <h2>3. Release</h2>
+            <div class="two">
+              <div><label for="a_package_name">Package name</label><input id="a_package_name" required placeholder="com.company.app" autocapitalize="none" spellcheck="false"></div>
+              <div><label for="a_version">Version</label><input id="a_version" required maxlength="30" placeholder="1.0.0"></div>
+            </div>
+            <label for="apkFile">APK file (up to 95 MB)</label>
+            <input id="apkFile" type="file" accept=".apk">
+            <p><progress id="progress" max="100" value="0" hidden></progress></p>
+          </div>
+          <button id="sendApp" type="submit">Submit for review</button>
+          <p class="muted" id="appMessage"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="profileView" hidden>
+      <div class="head"><h1>Developer profile</h1></div>
+      <form id="profile" class="card">
+        <p class="muted" id="who"></p>
+        <label for="dev_name">Developer name (shown in the store)</label>
+        <input id="dev_name" required minlength="2" maxlength="50">
+        <div class="two">
+          <div><label for="contact_email">Contact email</label><input id="contact_email" type="email" required maxlength="120"></div>
+          <div><label for="website">Website (optional)</label><input id="website" type="url" maxlength="200" placeholder="https://"></div>
+        </div>
+        <label for="about">About you or your company (optional)</label>
+        <textarea id="about" maxlength="500" rows="3"></textarea>
+        <label class="check"><input id="agree" type="checkbox" required> I have read and accept the developer policies.</label>
+        <p style="margin-top:16px"><button id="save" type="submit">Send for verification</button></p>
+        <div id="message"></div>
       </form>
-    </div>
-    <form id="profile" class="card">
-      <h2>Developer profile</h2>
-      <p class="muted" id="who"></p>
-      <label for="dev_name">Developer name (shown in the store)</label>
-      <input id="dev_name" required minlength="2" maxlength="50">
-      <label for="contact_email">Contact email</label>
-      <input id="contact_email" type="email" required maxlength="120">
-      <label for="website">Website (optional)</label>
-      <input id="website" type="url" maxlength="200" placeholder="https://">
-      <label for="about">About you or your company (optional)</label>
-      <textarea id="about" maxlength="500" rows="3"></textarea>
-      <h2 style="margin-top:20px">Developer rules</h2>
-      <ul class="muted">
-        <li>No malware, spyware or hidden data collection.</li>
-        <li>Publish only apps you have the right to publish.</li>
-        <li>No copies of other apps, brands or people.</li>
-        <li>No adult, gambling, hateful or illegal content.</li>
-        <li>APVILO may reject or remove any app or account.</li>
-      </ul>
-      <label class="check"><input id="agree" type="checkbox" required> I accept the developer rules.</label>
-      <p><button id="save" type="submit">Send for verification</button></p>
-      <div id="message"></div>
-    </form>
-  </section>
-</main>
+    </section>
+
+    <section id="policy" hidden>
+      <div class="head"><h1>Developer policies</h1></div>
+      <div class="card">
+        <ul>
+          <li>No malware, spyware or hidden data collection.</li>
+          <li>Publish only apps you have the right to publish.</li>
+          <li>No copies of other apps, brands or people.</li>
+          <li>No adult, gambling, hateful or illegal content.</li>
+          <li>APVILO may reject or remove any app or account.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
@@ -141,7 +225,9 @@ function show(dev) {
   const box = $("status");
   box.hidden = !dev;
   $("save").hidden = dev?.status === "suspended";
-  if (!dev) return;
+  $("locked").hidden = dev?.status === "verified";
+  $("appsBody").hidden = dev?.status !== "verified";
+  if (!dev) { view("profileView"); return; }
   const text = {
     pending: "Waiting for verification.",
     verified: "Verified developer. You can publish apps.",
@@ -149,7 +235,6 @@ function show(dev) {
     suspended: "This account is suspended."
   };
   box.className = "status " + dev.status;
-  $("apps").hidden = dev.status !== "verified";
   if (dev.status === "verified") loadApps();
   box.textContent = text[dev.status] + (dev.note ? " Reason: " + dev.note : "");
   for (const f of FIELDS) $(f).value = dev[f] || "";
@@ -160,6 +245,19 @@ const CATEGORIES = ["AI","Islamic","Education","Tools","Productivity","Business"
   "Communication","Social","Entertainment","Games","Health & Fitness","Photography",
   "Lifestyle","News & Books","Developer Tools"];
 for (const c of CATEGORIES) $("a_category").add(new Option(c, c));
+function view(name) {
+  for (const id of ["home", "apps", "profileView", "policy"]) $(id).hidden = id !== name;
+  for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.view === name);
+}
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => view(b.dataset.view);
+
+function preview(box, urls) {
+  $(box).textContent = "";
+  for (const url of urls) { const img = add($(box), "img"); img.src = url; img.alt = ""; }
+}
+$("iconFile").onchange = () => preview("iconPreview", [...$("iconFile").files].map(f => URL.createObjectURL(f)));
+$("shotFiles").onchange = () => preview("shotPreview", [...$("shotFiles").files].map(f => URL.createObjectURL(f)));
+
 const APP_FIELDS = ["name", "package_name", "version", "category", "description"];
 let editing = { id: null, app_id: null, icon_url: "", screenshots: "", apk: false };
 
@@ -184,15 +282,17 @@ function add(parent, tag, text) {
   return e;
 }
 
-function item(data, lines, buttons) {
+function item(data, status, label, lines, buttons) {
   const box = add($("appList"), "div");
   box.className = "item";
   const img = add(box, "img"); img.src = data.icon_url; img.alt = "";
-  add(box, "strong", data.name);
-  for (const line of lines) add(box, "div", line);
+  const info = add(box, "div"); info.className = "info";
+  const title = add(info, "strong", data.name);
+  const badge = add(title, "span", label); badge.className = "badge b-" + status;
+  for (const line of lines) if (line) add(info, "div", line);
   const actions = add(box, "div"); actions.className = "actions";
-  for (const [label, run] of buttons) {
-    const b = add(actions, "button", label); b.type = "button"; b.className = "plain";
+  for (const [text, run] of buttons) {
+    const b = add(actions, "button", text); b.type = "button"; b.className = "plain";
     b.onclick = async () => { b.disabled = true; try { await run(); } catch (e) { alert(e.message); } b.disabled = false; };
   }
 }
@@ -200,20 +300,29 @@ function item(data, lines, buttons) {
 async function loadApps() {
   try {
     const data = await call("/api/dev/apps");
-    $("appList").textContent = data.apps.length || data.submissions.length ? "" : "No apps yet.";
-    const names = { draft: "Draft (not sent)", pending: "In review", rejected: "Rejected", publishing: "Publishing" };
+    const count = (...s) => data.submissions.filter(x => s.includes(x.status)).length;
+    $("sPublished").textContent = data.apps.length;
+    $("sReview").textContent = count("pending", "publishing");
+    $("sAction").textContent = count("draft", "rejected");
+    $("sDownloads").textContent = data.apps.reduce((n, a) => n + Number(a.downloads || 0), 0);
+    $("appList").textContent = "";
+    if (!data.apps.length && !data.submissions.length) {
+      const empty = add($("appList"), "div", "No apps yet. Press New app to submit your first one.");
+      empty.className = "card empty";
+    }
+    const names = { draft: "Draft", pending: "In review", rejected: "Rejected", publishing: "Publishing" };
     for (const s of data.submissions) {
       const buttons = [];
       if (s.status === "pending") buttons.push(["Withdraw", async () => { await call(`/api/dev/submissions/${s.id}/withdraw`, "POST"); await loadApps(); }]);
       if (s.status === "draft" || s.status === "rejected") {
         buttons.push(["Edit", async () => openForm(s, s.id, s.app_id)]);
-        buttons.push(["Delete", async () => { if (confirm("Delete this submission?")) { await call(`/api/dev/submissions/${s.id}`, "DELETE"); closeForm(); await loadApps(); } }]);
+        buttons.push(["Delete", async () => { if (confirm("Delete this submission?")) { await call(`/api/dev/submissions/${s.id}`, "DELETE"); await loadApps(); } }]);
       }
-      item(s, ["Version " + s.version + " · " + names[s.status], s.note ? "Reason: " + s.note : ""], buttons);
+      item(s, s.status, names[s.status], [s.package_name + " · version " + s.version, s.note ? "Reason: " + s.note : ""], buttons);
     }
     for (const a of data.apps) {
       const busy = data.submissions.some(s => s.app_id === a.id);
-      item(a, ["Published · version " + a.version + " · " + a.downloads + " downloads"],
+      item(a, "published", "Published", [a.package_name + " · version " + a.version, a.downloads + " downloads"],
         busy ? [] : [["Send update", async () => openForm(a, null, a.id)]]);
     }
   } catch (e) { $("appList").textContent = e.message; }
@@ -227,10 +336,13 @@ function openForm(data, id, appId) {
   $("appTitle").textContent = appId ? "Update " + data.name : (id ? "Edit submission" : "New app");
   $("kept").textContent = editing.icon_url ? "Files already uploaded are kept unless you choose new ones." : "";
   $("appMessage").textContent = "";
+  preview("iconPreview", editing.icon_url ? [editing.icon_url] : []);
+  preview("shotPreview", editing.screenshots.split("\n").filter(Boolean));
   $("appForm").hidden = false;
-  $("appForm").scrollIntoView();
+  $("listView").hidden = true;
+  window.scrollTo(0, 0);
 }
-function closeForm() { $("appForm").hidden = true; }
+function closeForm() { $("appForm").hidden = true; $("listView").hidden = false; window.scrollTo(0, 0); }
 $("newApp").onclick = () => openForm({}, null, null);
 $("closeApp").onclick = closeForm;
 
@@ -310,6 +422,7 @@ onAuthStateChanged(auth, async user => {
   $("account").hidden = !user;
   $("signOut").hidden = !user;
   if (!user) return;
+  $("userEmail").textContent = user.email;
   $("who").textContent = "Signed in as " + user.email;
   $("contact_email").value = user.email;
   try { show(await api("GET")); } catch (e) { say(e.message, true); }
