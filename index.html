@@ -282,6 +282,50 @@
       .fs-icon img { width:84px; height:84px; border-radius:20px; }
       .fs-text h2 { font-size:20px; }
     }
+
+    /* ---------- Account ---------- */
+    .acct-avatar { width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
+    .auth { max-width:400px; margin:8px auto 0; }
+    .auth h1 { text-align:center; margin-bottom:4px; }
+    .auth > p { text-align:center; color:var(--muted); font-size:13.5px; margin-bottom:16px; }
+    .auth-tabs { display:flex; background:var(--soft); border-radius:14px; padding:4px; margin-bottom:14px; }
+    .auth-tabs button { flex:1; padding:9px; border-radius:11px; font-weight:700; font-size:14px; color:var(--muted); }
+    .auth-tabs button.on { background:#fff; color:var(--navy); box-shadow:0 1px 4px rgba(11,17,96,.12); }
+    .auth input { width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; font-size:15px; outline:none; }
+    .auth input:focus { border-color:var(--blue); }
+    .auth .main-btn, .auth .google-btn { width:100%; border-radius:26px; padding:13px; font-weight:700; }
+    .auth .main-btn { background:var(--blue); color:#fff; }
+    .auth .google-btn { border:1.5px solid var(--line); color:var(--navy); margin-top:10px; }
+    .auth .link-btn { display:block; margin:12px auto 0; color:var(--blue); font-weight:600; font-size:13.5px; }
+    .auth-msg { font-size:13.5px; text-align:center; margin-top:12px; color:#8f1d2c; }
+    .auth-msg.ok { color:#0d6b3b; }
+    .profile-card { text-align:center; }
+    .profile-card .acct-avatar { width:72px; height:72px; font-size:30px; margin:0 auto 10px; }
+    .site-foot { margin-top:36px; padding:22px 0 0; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:center; font-size:13px; color:var(--muted); }
+    .site-foot a { color:var(--muted); text-decoration:none; font-weight:600; }
+    .site-foot a:hover { color:var(--blue); }
+
+    /* ---------- Computer screens ---------- */
+    @media (min-width:900px) {
+      .wrap { max-width:1280px; padding:0 28px; }
+      .bar { height:68px; }
+      header .wrap { max-width:none; padding:0 24px; }
+      .bottom-nav { top:69px; bottom:0; right:auto; left:auto; inset-inline-start:0; width:100px; border-top:0; border-inline-end:1px solid var(--line); padding:20px 0; }
+      .nav-in { flex-direction:column; gap:18px; }
+      .nav-btn { flex:none; }
+      body { padding-inline-start:100px; }
+      header { margin-inline-start:-100px; }
+      main.wrap { padding-top:28px; padding-bottom:48px; }
+      .app-grid { grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:18px; }
+      .app-grid > * { transition:box-shadow .2s, transform .2s; }
+      .app-grid > *:hover { box-shadow:0 12px 30px rgba(11,17,96,.12); transform:translateY(-3px); }
+      .fslide { min-height:220px; padding:30px; }
+      .fs-icon img { width:124px; height:124px; border-radius:28px; }
+      .sheet { max-width:860px; padding:0 34px 36px; }
+      .shots img { height:340px; }
+      .toast { bottom:32px; }
+      .searchbar { max-width:760px; margin:auto; }
+    }
   </style>
 </head>
 
@@ -294,6 +338,9 @@
         <button id="storeInstall" hidden aria-label="Install APVILO">Install</button>
         <button class="icon-btn" id="searchOpen" aria-label="Search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        </button>
+        <button class="icon-btn" id="accountOpen" aria-label="Account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
         </button>
         <button class="icon-btn" id="settingsOpen" aria-label="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -325,6 +372,10 @@
     <div class="results-line" id="resultsLine"></div>
     <button class="submit update-all" id="updateAll" hidden>Update all</button>
     <div class="app-grid" id="appGrid"></div>
+    <footer class="site-foot">
+      <span>© APVILO</span>
+      <a href="./console">Developer Console</a>
+    </footer>
   </main>
 
   <nav class="bottom-nav" aria-label="Main">
@@ -535,6 +586,11 @@
     const UR = {"Install APVILO": "APVILO انسٹال کریں", "Search apps and games": "ایپس اور گیمز تلاش کریں", "Games": "گیمز", "Apps": "ایپس", "Updates": "اپڈیٹس", "Settings": "ترتیبات", "Update all": "سب اپڈیٹ کریں", "Popular Games": "مقبول گیمز", "Popular Apps": "مقبول ایپس", "Results": "نتائج", "All games": "تمام گیمز", "All apps": "تمام ایپس", "{n} results": "{n} نتائج", "{n} apps": "{n} ایپس", "{n} games": "{n} گیمز", "{n} updates": "{n} اپڈیٹس", "Nothing found.": "کچھ نہیں ملا۔", "No games yet.": "ابھی کوئی گیم نہیں۔", "No apps yet.": "ابھی کوئی ایپ نہیں۔", "All apps are up to date.": "تمام ایپس اپ ٹو ڈیٹ ہیں۔", "Could not load apps. Please check your internet connection.": "ایپس لوڈ نہیں ہوئیں۔ انٹرنیٹ کنکشن چیک کریں۔", "Try again": "دوبارہ کوشش کریں", "Install": "انسٹال", "Update": "اپڈیٹ", "Open": "کھولیں", "Uninstall": "ان انسٹال", "Open on web": "ویب پر کھولیں", "Cancel": "منسوخ کریں", "Installing…": "انسٹال ہو رہا ہے…", "Downloading {n}%": "ڈاؤن لوڈ ہو رہا ہے {n}%", "Waiting": "انتظار", "Waiting for network…": "نیٹ ورک کا انتظار…", "New version (v{v}) is available": "نیا ورژن (v{v}) دستیاب ہے", "The download continues even if you close the app or turn off the screen": "ایپ یا اسکرین بند ہونے پر بھی ڈاؤن لوڈ جاری رہے گا", "Downloaded. Tap {b}": "ڈاؤن لوڈ مکمل۔ {b} دبائیں", "Allow installs from APVILO in the settings that just opened, then tap Install again.": "کھلی ہوئی ترتیبات میں اجازت دیں، پھر انسٹال دبائیں۔", "Could not download the app. Please try again.": "ڈاؤن لوڈ نہیں ہوا۔ دوبارہ کوشش کریں۔", "Download failed. Please try again.": "ڈاؤن لوڈ ناکام۔ دوبارہ کوشش کریں۔", "Could not open this app.": "یہ ایپ نہیں کھل سکی۔", "Could not start uninstall.": "ان انسٹال شروع نہیں ہو سکا۔", "No links have been added for this app.": "اس ایپ کا کوئی لنک نہیں دیا گیا۔", "Download starting...": "ڈاؤن لوڈ شروع ہو رہا ہے...", "Featured": "نمایاں", "Similar apps": "ملتی جلتی ایپس", "You might also like": "آپ کو پسند آ سکتی ہیں", "Explore more apps": "مزید ایپس دیکھیں", "Downloads": "ڈاؤن لوڈز", "Version": "ورژن", "Updated": "اپڈیٹ ہوا", "review": "جائزہ", "reviews": "جائزے", "New": "نیا", "No ratings": "کوئی ریٹنگ نہیں", "Having trouble installing?": "انسٹال میں مشکل؟", "Tap Install and the app file will be downloaded.": "انسٹال دبانے پر ایپ فائل ڈاؤن لوڈ ہوگی۔", "If your phone or browser warns you, choose Download anyway.": "فون یا براؤزر خبردار کرے تو پھر بھی ڈاؤن لوڈ چنیں۔", "Open the downloaded file. If the phone asks for permission, allow it and open the file again.": "فائل کھولیں۔ فون اجازت مانگے تو دیں اور فائل دوبارہ کھولیں۔", "Tap Install to finish.": "آخر میں انسٹال دبائیں۔", "The words may differ slightly between phones.": "مختلف فونز میں الفاظ کچھ مختلف ہو سکتے ہیں۔", "About this app": "ایپ کے بارے میں", "Features": "خصوصیات", "How to use": "استعمال کا طریقہ", "Ratings and reviews": "ریٹنگ اور جائزے", "Loading...": "لوڈ ہو رہا ہے...", "Could not load reviews.": "جائزے لوڈ نہیں ہوئے۔", "Edit your review": "اپنا جائزہ بدلیں", "Rate this app": "اس ایپ کو ریٹ کریں", "Your name": "آپ کا نام", "Write your thoughts about this app (optional)": "ایپ کے بارے میں لکھیں (اختیاری)", "Submit review": "جائزہ بھیجیں", "Delete": "حذف کریں", "No reviews yet. Be the first to write one!": "ابھی کوئی جائزہ نہیں۔ پہلا آپ لکھیں!", "Anonymous": "گمنام", "You": "آپ", "Please select a star rating first.": "پہلے ستارے منتخب کریں۔", "Thanks! Your review has been saved.": "شکریہ! آپ کا جائزہ محفوظ ہو گیا۔", "Could not submit your review. Please try again later.": "جائزہ نہیں بھیجا جا سکا۔ بعد میں کوشش کریں۔", "Delete your review?": "اپنا جائزہ حذف کریں؟", "Your review has been deleted.": "آپ کا جائزہ حذف ہو گیا۔", "Could not delete. Please try again.": "حذف نہیں ہو سکا۔ دوبارہ کوشش کریں۔", "A new version of APVILO is available": "APVILO کا نیا ورژن دستیاب ہے", "Version {v}": "ورژن {v}", "Just this once, the old app must be removed first:": "صرف اس بار پہلے پرانی ایپ ہٹانی ہوگی:", "Tap the button below to download the file.": "فائل ڈاؤن لوڈ کرنے کے لیے نیچے کا بٹن دبائیں۔", "When it finishes, uninstall APVILO.": "ڈاؤن لوڈ مکمل ہونے پر APVILO ان انسٹال کریں۔", "Open the file from your phone's Downloads and install it.": "فون کے Downloads سے فائل کھول کر انسٹال کریں۔", "Update to get the new features.": "نئی سہولتوں کے لیے اپڈیٹ کریں۔", "Download": "ڈاؤن لوڈ کریں", "Later": "بعد میں", "APVILO installed!": "APVILO انسٹال ہو گئی!", "Language": "زبان", "Install permission": "انسٹال کی اجازت", "Lets APVILO install and update apps": "APVILO سے ایپس انسٹال اور اپڈیٹ کرنے کے لیے", "Notifications": "اطلاعات", "Tells you when an update is available": "اپڈیٹ آنے پر بتائے گا", "Allowed": "اجازت ہے", "Allow": "اجازت دیں", "Check for updates": "اپڈیٹ چیک کریں", "APVILO is up to date": "APVILO اپ ٹو ڈیٹ ہے", "Update APVILO to manage permissions here.": "یہاں اجازت دینے کے لیے APVILO اپڈیٹ کریں۔", "Back": "واپس", "General": "عمومی", "Auto-update apps": "ایپس خود بخود اپڈیٹ", "Apps installed from APVILO update by themselves": "APVILO سے انسٹال ایپس خود اپڈیٹ ہوں گی", "Needs Android 12 or newer": "Android 12 یا نیا درکار ہے", "Auto-update on Wi-Fi only": "صرف Wi-Fi پر آٹو اپڈیٹ", "Download on Wi-Fi only": "صرف Wi-Fi پر ڈاؤن لوڈ", "Update notifications": "اپڈیٹ کی اطلاعات", "Permissions": "اجازتیں", "Storage": "اسٹوریج", "Delete downloaded files": "ڈاؤن لوڈ فائلیں حذف کریں", "Downloaded files deleted": "ڈاؤن لوڈ فائلیں حذف ہو گئیں", "About": "تعارف", "Share APVILO": "APVILO شیئر کریں", "Share": "شیئر", "Link copied": "لنک کاپی ہو گیا", "On": "آن", "Off": "آف"};
     const AR = {"Install APVILO": "تثبيت APVILO", "Search apps and games": "ابحث عن التطبيقات والألعاب", "Games": "الألعاب", "Apps": "التطبيقات", "Updates": "التحديثات", "Settings": "الإعدادات", "Update all": "تحديث الكل", "Popular Games": "ألعاب رائجة", "Popular Apps": "تطبيقات رائجة", "Results": "النتائج", "All games": "كل الألعاب", "All apps": "كل التطبيقات", "{n} results": "عدد النتائج: {n}", "{n} apps": "عدد التطبيقات: {n}", "{n} games": "عدد الألعاب: {n}", "{n} updates": "عدد التحديثات: {n}", "Nothing found.": "لم يتم العثور على شيء.", "No games yet.": "لا توجد ألعاب بعد.", "No apps yet.": "لا توجد تطبيقات بعد.", "All apps are up to date.": "جميع التطبيقات محدثة.", "Could not load apps. Please check your internet connection.": "تعذر تحميل التطبيقات. تحقق من اتصال الإنترنت.", "Try again": "أعد المحاولة", "Install": "تثبيت", "Update": "تحديث", "Open": "فتح", "Uninstall": "إلغاء التثبيت", "Open on web": "فتح على الويب", "Cancel": "إلغاء", "Installing…": "جارٍ التثبيت…", "Downloading {n}%": "جارٍ التنزيل {n}%", "Waiting": "انتظار", "Waiting for network…": "في انتظار الشبكة…", "New version (v{v}) is available": "يتوفر إصدار جديد (v{v})", "The download continues even if you close the app or turn off the screen": "يستمر التنزيل حتى عند إغلاق التطبيق أو إطفاء الشاشة", "Downloaded. Tap {b}": "اكتمل التنزيل. اضغط {b}", "Allow installs from APVILO in the settings that just opened, then tap Install again.": "اسمح بالتثبيت من الإعدادات المفتوحة ثم اضغط تثبيت مرة أخرى.", "Could not download the app. Please try again.": "تعذر التنزيل. أعد المحاولة.", "Download failed. Please try again.": "فشل التنزيل. أعد المحاولة.", "Could not open this app.": "تعذر فتح التطبيق.", "Could not start uninstall.": "تعذر بدء إلغاء التثبيت.", "No links have been added for this app.": "لا توجد روابط لهذا التطبيق.", "Download starting...": "جارٍ بدء التنزيل...", "Featured": "مميز", "Similar apps": "تطبيقات مشابهة", "You might also like": "قد يعجبك أيضًا", "Explore more apps": "استكشف المزيد", "Downloads": "التنزيلات", "Version": "الإصدار", "Updated": "آخر تحديث", "review": "مراجعة", "reviews": "مراجعات", "New": "جديد", "No ratings": "لا تقييمات", "Having trouble installing?": "مشكلة في التثبيت؟", "Tap Install and the app file will be downloaded.": "اضغط تثبيت ليتم تنزيل ملف التطبيق.", "If your phone or browser warns you, choose Download anyway.": "إذا حذرك الهاتف أو المتصفح فاختر التنزيل على أي حال.", "Open the downloaded file. If the phone asks for permission, allow it and open the file again.": "افتح الملف. إذا طلب الهاتف الإذن فاسمح ثم افتحه مرة أخرى.", "Tap Install to finish.": "اضغط تثبيت للإنهاء.", "The words may differ slightly between phones.": "قد تختلف العبارات قليلًا بين الهواتف.", "About this app": "حول التطبيق", "Features": "المزايا", "How to use": "طريقة الاستخدام", "Ratings and reviews": "التقييمات والمراجعات", "Loading...": "جارٍ التحميل...", "Could not load reviews.": "تعذر تحميل المراجعات.", "Edit your review": "عدل مراجعتك", "Rate this app": "قيّم هذا التطبيق", "Your name": "اسمك", "Write your thoughts about this app (optional)": "اكتب رأيك في التطبيق (اختياري)", "Submit review": "إرسال المراجعة", "Delete": "حذف", "No reviews yet. Be the first to write one!": "لا مراجعات بعد. كن أول من يكتب!", "Anonymous": "مجهول", "You": "أنت", "Please select a star rating first.": "اختر التقييم بالنجوم أولًا.", "Thanks! Your review has been saved.": "شكرًا! تم حفظ مراجعتك.", "Could not submit your review. Please try again later.": "تعذر إرسال المراجعة. حاول لاحقًا.", "Delete your review?": "هل تريد حذف مراجعتك؟", "Your review has been deleted.": "تم حذف مراجعتك.", "Could not delete. Please try again.": "تعذر الحذف. أعد المحاولة.", "A new version of APVILO is available": "يتوفر إصدار جديد من APVILO", "Version {v}": "الإصدار {v}", "Just this once, the old app must be removed first:": "هذه المرة فقط يجب حذف التطبيق القديم أولًا:", "Tap the button below to download the file.": "اضغط الزر أدناه لتنزيل الملف.", "When it finishes, uninstall APVILO.": "عند الانتهاء ألغ تثبيت APVILO.", "Open the file from your phone's Downloads and install it.": "افتح الملف من مجلد التنزيلات وثبته.", "Update to get the new features.": "حدّث للحصول على المزايا الجديدة.", "Download": "تنزيل", "Later": "لاحقًا", "APVILO installed!": "تم تثبيت APVILO!", "Language": "اللغة", "Install permission": "إذن التثبيت", "Lets APVILO install and update apps": "يتيح لـ APVILO تثبيت التطبيقات وتحديثها", "Notifications": "الإشعارات", "Tells you when an update is available": "يخبرك عند توفر تحديث", "Allowed": "مسموح", "Allow": "السماح", "Check for updates": "التحقق من التحديثات", "APVILO is up to date": "APVILO محدث", "Update APVILO to manage permissions here.": "حدّث APVILO لإدارة الأذونات هنا.", "Back": "رجوع", "General": "عام", "Auto-update apps": "التحديث التلقائي", "Apps installed from APVILO update by themselves": "تتحدث التطبيقات المثبتة من APVILO تلقائيًا", "Needs Android 12 or newer": "يتطلب Android 12 أو أحدث", "Auto-update on Wi-Fi only": "التحديث التلقائي عبر Wi-Fi فقط", "Download on Wi-Fi only": "التنزيل عبر Wi-Fi فقط", "Update notifications": "إشعارات التحديث", "Permissions": "الأذونات", "Storage": "التخزين", "Delete downloaded files": "حذف الملفات المنزلة", "Downloaded files deleted": "تم حذف الملفات المنزلة", "About": "حول", "Share APVILO": "شارك APVILO", "Share": "مشاركة", "Link copied": "تم نسخ الرابط", "On": "تشغيل", "Off": "إيقاف"};
     const ID_ = {"Install APVILO": "Instal APVILO", "Search apps and games": "Cari aplikasi dan game", "Games": "Game", "Apps": "Aplikasi", "Updates": "Pembaruan", "Settings": "Setelan", "Update all": "Perbarui semua", "Popular Games": "Game populer", "Popular Apps": "Aplikasi populer", "Results": "Hasil", "All games": "Semua game", "All apps": "Semua aplikasi", "{n} results": "{n} hasil", "{n} apps": "{n} aplikasi", "{n} games": "{n} game", "{n} updates": "{n} pembaruan", "Nothing found.": "Tidak ditemukan.", "No games yet.": "Belum ada game.", "No apps yet.": "Belum ada aplikasi.", "All apps are up to date.": "Semua aplikasi sudah terbaru.", "Could not load apps. Please check your internet connection.": "Gagal memuat aplikasi. Periksa koneksi internet.", "Try again": "Coba lagi", "Install": "Instal", "Update": "Perbarui", "Open": "Buka", "Uninstall": "Uninstal", "Open on web": "Buka di web", "Cancel": "Batal", "Installing…": "Menginstal…", "Downloading {n}%": "Mengunduh {n}%", "Waiting": "Menunggu", "Waiting for network…": "Menunggu jaringan…", "New version (v{v}) is available": "Versi baru (v{v}) tersedia", "The download continues even if you close the app or turn off the screen": "Unduhan tetap berjalan walau aplikasi ditutup atau layar mati", "Downloaded. Tap {b}": "Selesai diunduh. Ketuk {b}", "Allow installs from APVILO in the settings that just opened, then tap Install again.": "Izinkan di setelan yang terbuka, lalu ketuk Instal lagi.", "Could not download the app. Please try again.": "Gagal mengunduh. Coba lagi.", "Download failed. Please try again.": "Unduhan gagal. Coba lagi.", "Could not open this app.": "Tidak bisa membuka aplikasi.", "Could not start uninstall.": "Tidak bisa memulai uninstal.", "No links have been added for this app.": "Belum ada tautan untuk aplikasi ini.", "Download starting...": "Memulai unduhan...", "Featured": "Unggulan", "Similar apps": "Aplikasi serupa", "You might also like": "Mungkin Anda suka", "Explore more apps": "Jelajahi aplikasi lain", "Downloads": "Unduhan", "Version": "Versi", "Updated": "Diperbarui", "review": "ulasan", "reviews": "ulasan", "New": "Baru", "No ratings": "Belum ada rating", "Having trouble installing?": "Kesulitan menginstal?", "Tap Install and the app file will be downloaded.": "Ketuk Instal untuk mengunduh berkas aplikasi.", "If your phone or browser warns you, choose Download anyway.": "Jika muncul peringatan, pilih Tetap unduh.", "Open the downloaded file. If the phone asks for permission, allow it and open the file again.": "Buka berkasnya. Jika diminta izin, izinkan lalu buka lagi.", "Tap Install to finish.": "Ketuk Instal untuk selesai.", "The words may differ slightly between phones.": "Istilahnya bisa sedikit berbeda di tiap ponsel.", "About this app": "Tentang aplikasi", "Features": "Fitur", "How to use": "Cara pakai", "Ratings and reviews": "Rating dan ulasan", "Loading...": "Memuat...", "Could not load reviews.": "Gagal memuat ulasan.", "Edit your review": "Ubah ulasan Anda", "Rate this app": "Beri rating", "Your name": "Nama Anda", "Write your thoughts about this app (optional)": "Tulis pendapat Anda (opsional)", "Submit review": "Kirim ulasan", "Delete": "Hapus", "No reviews yet. Be the first to write one!": "Belum ada ulasan. Jadilah yang pertama!", "Anonymous": "Anonim", "You": "Anda", "Please select a star rating first.": "Pilih rating bintang dulu.", "Thanks! Your review has been saved.": "Terima kasih! Ulasan tersimpan.", "Could not submit your review. Please try again later.": "Gagal mengirim ulasan. Coba nanti.", "Delete your review?": "Hapus ulasan Anda?", "Your review has been deleted.": "Ulasan Anda dihapus.", "Could not delete. Please try again.": "Gagal menghapus. Coba lagi.", "A new version of APVILO is available": "Versi baru APVILO tersedia", "Version {v}": "Versi {v}", "Just this once, the old app must be removed first:": "Kali ini saja, hapus dulu aplikasi lama:", "Tap the button below to download the file.": "Ketuk tombol di bawah untuk mengunduh.", "When it finishes, uninstall APVILO.": "Setelah selesai, uninstal APVILO.", "Open the file from your phone's Downloads and install it.": "Buka berkas dari folder Unduhan lalu instal.", "Update to get the new features.": "Perbarui untuk mendapat fitur baru.", "Download": "Unduh", "Later": "Nanti", "APVILO installed!": "APVILO terinstal!", "Language": "Bahasa", "Install permission": "Izin instal", "Lets APVILO install and update apps": "Agar APVILO bisa menginstal dan memperbarui", "Notifications": "Notifikasi", "Tells you when an update is available": "Memberi tahu jika ada pembaruan", "Allowed": "Diizinkan", "Allow": "Izinkan", "Check for updates": "Cek pembaruan", "APVILO is up to date": "APVILO sudah terbaru", "Update APVILO to manage permissions here.": "Perbarui APVILO untuk mengatur izin di sini.", "Back": "Kembali", "General": "Umum", "Auto-update apps": "Perbarui otomatis", "Apps installed from APVILO update by themselves": "Aplikasi dari APVILO diperbarui sendiri", "Needs Android 12 or newer": "Perlu Android 12 atau lebih baru", "Auto-update on Wi-Fi only": "Perbarui otomatis hanya via Wi-Fi", "Download on Wi-Fi only": "Unduh hanya via Wi-Fi", "Update notifications": "Notifikasi pembaruan", "Permissions": "Izin", "Storage": "Penyimpanan", "Delete downloaded files": "Hapus berkas unduhan", "Downloaded files deleted": "Berkas unduhan dihapus", "About": "Tentang", "Share APVILO": "Bagikan APVILO", "Share": "Bagikan", "Link copied": "Tautan disalin", "On": "Aktif", "Off": "Nonaktif"};
+    Object.assign(BN, {"Loading…": "লোড হচ্ছে…", "Could not load. Please check your internet connection.": "লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।", "Sign out": "সাইন আউট", "Continue with Google": "Google দিয়ে চালিয়ে যান", "Create account": "অ্যাকাউন্ট খুলুন", "Sign in": "সাইন ইন", "Downloading apps does not need an account.": "অ্যাপ ডাউনলোড করতে অ্যাকাউন্ট লাগে না।", "Your name": "আপনার নাম", "Email": "ইমেইল", "Password": "পাসওয়ার্ড", "Forgot password?": "পাসওয়ার্ড ভুলে গেছেন?", "This email already has an account. Sign in instead.": "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।", "Wrong email or password.": "ইমেইল বা পাসওয়ার্ড ভুল।", "Use a longer password.": "আরও বড় পাসওয়ার্ড দিন।", "Too many tries. Please wait and try again.": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", "Something went wrong. Please try again.": "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।", "Account created": "অ্যাকাউন্ট খোলা হয়েছে", "Type your email first.": "আগে আপনার ইমেইল লিখুন।", "If that email has an account, a reset link has been sent.": "ওই ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হয়েছে।"});
+    Object.assign(HI, {"Loading…": "लोड हो रहा है…", "Could not load. Please check your internet connection.": "लोड नहीं हो सका। इंटरनेट कनेक्शन जांचें।", "Sign out": "साइन आउट", "Continue with Google": "Google से जारी रखें", "Create account": "खाता बनाएं", "Sign in": "साइन इन", "Downloading apps does not need an account.": "ऐप डाउनलोड करने के लिए खाता ज़रूरी नहीं है।", "Your name": "आपका नाम", "Email": "ईमेल", "Password": "पासवर्ड", "Forgot password?": "पासवर्ड भूल गए?", "This email already has an account. Sign in instead.": "इस ईमेल से पहले ही खाता है। साइन इन करें।", "Wrong email or password.": "ईमेल या पासवर्ड गलत है।", "Use a longer password.": "लंबा पासवर्ड डालें।", "Too many tries. Please wait and try again.": "बहुत बार कोशिश हुई। थोड़ी देर बाद करें।", "Something went wrong. Please try again.": "कुछ गड़बड़ हुई। फिर कोशिश करें।", "Account created": "खाता बन गया", "Type your email first.": "पहले अपना ईमेल लिखें।", "If that email has an account, a reset link has been sent.": "अगर उस ईमेल का खाता है, तो रीसेट लिंक भेज दिया गया है।"});
+    Object.assign(UR, {"Loading…": "لوڈ ہو رہا ہے…", "Could not load. Please check your internet connection.": "لوڈ نہیں ہو سکا۔ انٹرنیٹ کنکشن چیک کریں۔", "Sign out": "سائن آؤٹ", "Continue with Google": "Google کے ساتھ جاری رکھیں", "Create account": "اکاؤنٹ بنائیں", "Sign in": "سائن ان", "Downloading apps does not need an account.": "ایپس ڈاؤن لوڈ کرنے کے لیے اکاؤنٹ ضروری نہیں۔", "Your name": "آپ کا نام", "Email": "ای میل", "Password": "پاس ورڈ", "Forgot password?": "پاس ورڈ بھول گئے؟", "This email already has an account. Sign in instead.": "اس ای میل سے اکاؤنٹ پہلے سے موجود ہے۔ سائن ان کریں۔", "Wrong email or password.": "ای میل یا پاس ورڈ غلط ہے۔", "Use a longer password.": "لمبا پاس ورڈ رکھیں۔", "Too many tries. Please wait and try again.": "بہت زیادہ کوششیں ہوئیں۔ کچھ دیر بعد کریں۔", "Something went wrong. Please try again.": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔", "Account created": "اکاؤنٹ بن گیا", "Type your email first.": "پہلے اپنا ای میل لکھیں۔", "If that email has an account, a reset link has been sent.": "اگر اس ای میل کا اکاؤنٹ ہے تو ری سیٹ لنک بھیج دیا گیا ہے۔"});
+    Object.assign(AR, {"Loading…": "جارٍ التحميل…", "Could not load. Please check your internet connection.": "تعذر التحميل. تحقق من اتصال الإنترنت.", "Sign out": "تسجيل الخروج", "Continue with Google": "المتابعة باستخدام Google", "Create account": "إنشاء حساب", "Sign in": "تسجيل الدخول", "Downloading apps does not need an account.": "تنزيل التطبيقات لا يحتاج إلى حساب.", "Your name": "اسمك", "Email": "البريد الإلكتروني", "Password": "كلمة المرور", "Forgot password?": "هل نسيت كلمة المرور؟", "This email already has an account. Sign in instead.": "هذا البريد لديه حساب بالفعل. سجّل الدخول.", "Wrong email or password.": "البريد أو كلمة المرور غير صحيحة.", "Use a longer password.": "استخدم كلمة مرور أطول.", "Too many tries. Please wait and try again.": "محاولات كثيرة. انتظر ثم حاول مجددًا.", "Something went wrong. Please try again.": "حدث خطأ. حاول مرة أخرى.", "Account created": "تم إنشاء الحساب", "Type your email first.": "اكتب بريدك أولًا.", "If that email has an account, a reset link has been sent.": "إذا كان لهذا البريد حساب فقد أُرسل رابط إعادة التعيين."});
+    Object.assign(ID_, {"Loading…": "Memuat…", "Could not load. Please check your internet connection.": "Tidak dapat memuat. Periksa koneksi internet.", "Sign out": "Keluar", "Continue with Google": "Lanjutkan dengan Google", "Create account": "Buat akun", "Sign in": "Masuk", "Downloading apps does not need an account.": "Mengunduh aplikasi tidak perlu akun.", "Your name": "Nama Anda", "Email": "Email", "Password": "Kata sandi", "Forgot password?": "Lupa kata sandi?", "This email already has an account. Sign in instead.": "Email ini sudah punya akun. Silakan masuk.", "Wrong email or password.": "Email atau kata sandi salah.", "Use a longer password.": "Gunakan kata sandi yang lebih panjang.", "Too many tries. Please wait and try again.": "Terlalu banyak percobaan. Tunggu lalu coba lagi.", "Something went wrong. Please try again.": "Terjadi kesalahan. Coba lagi.", "Account created": "Akun dibuat", "Type your email first.": "Ketik email Anda dulu.", "If that email has an account, a reset link has been sent.": "Jika email itu punya akun, tautan reset sudah dikirim."});
     const DICT = { bn: BN, hi: HI, ur: UR, ar: AR, id: ID_ };
     const LANGUAGES = [["en", "English"], ["bn", "বাংলা"], ["hi", "हिन्दी"], ["ur", "اردو"], ["ar", "العربية"], ["id", "Bahasa Indonesia"]];
     let lang = "en";
@@ -1598,7 +1654,135 @@
     }
 
     /* ---------- Settings ---------- */
+
+    /* ---------- Account (Firebase sign in / register) ---------- */
+    let accountAuth = null, accountUser = null, accountMode = "signin", panelView = "settings";
+    async function loadAuth() {
+      if (accountAuth) return accountAuth;
+      const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+      const appMod = await import(base + "firebase-app.js");
+      const mod = await import(base + "firebase-auth.js");
+      const app = appMod.initializeApp(FIREBASE_CONFIG, "accounts");
+      const auth = mod.getAuth(app);
+      await new Promise(resolve => {
+        mod.onAuthStateChanged(auth, user => {
+          accountUser = user;
+          paintAccountButton();
+          resolve();
+        });
+      });
+      accountAuth = { auth, mod };
+      return accountAuth;
+    }
+    function displayName() {
+      return accountUser ? (accountUser.displayName || String(accountUser.email || "").split("@")[0]) : "";
+    }
+    function paintAccountButton() {
+      const button = $("accountOpen");
+      if (!button.dataset.icon) button.dataset.icon = button.innerHTML;
+      button.innerHTML = accountUser
+        ? `<span class="acct-avatar">${escapeHTML(displayName().charAt(0).toUpperCase())}</span>`
+        : button.dataset.icon;
+      try {
+        if (accountUser) {
+          localStorage.setItem("apvilo_signed_in", "1");
+          if (!localStorage.getItem("mumin_reviewer_name")) localStorage.setItem("mumin_reviewer_name", displayName().slice(0, 40));
+        } else localStorage.removeItem("apvilo_signed_in");
+      } catch (error) {}
+    }
+    function openAccount() {
+      pushNav({ settings: true });
+      panelView = "account";
+      $("settingsModal").classList.add("show");
+      document.body.style.overflow = "hidden";
+      renderAccount();
+    }
+    async function renderAccount() {
+      const body = $("settingsBody");
+      body.innerHTML = `<div class="auth"><p>${T("Loading…")}</p></div>`;
+      try { await loadAuth(); }
+      catch (error) {
+        body.innerHTML = `<div class="auth"><p>${T("Could not load. Please check your internet connection.")}</p></div>`;
+        return;
+      }
+      if (panelView !== "account") return;
+      if (accountUser) {
+        body.innerHTML = `<div class="auth profile-card">
+          <div class="acct-avatar">${escapeHTML(displayName().charAt(0).toUpperCase())}</div>
+          <h1>${escapeHTML(displayName())}</h1>
+          <p>${escapeHTML(accountUser.email)}</p>
+          <a class="link-btn" href="./console">Developer Console</a>
+          <button class="google-btn" type="button" id="authOut">${T("Sign out")}</button></div>`;
+        $("authOut").onclick = async () => { await accountAuth.mod.signOut(accountAuth.auth); renderAccount(); };
+        return;
+      }
+      const register = accountMode === "register";
+      // Google sign-in does not work inside the Android app, only in a browser
+      const google = window.Capacitor || NativeStore.plugin ? "" : `<button class="google-btn" type="button" id="authGoogle">${T("Continue with Google")}</button>`;
+      body.innerHTML = `<div class="auth">
+        <h1>${T(register ? "Create account" : "Sign in")}</h1>
+        <p>${T("Downloading apps does not need an account.")}</p>
+        <div class="auth-tabs">
+          <button type="button" data-mode="signin" class="${register ? "" : "on"}">${T("Sign in")}</button>
+          <button type="button" data-mode="register" class="${register ? "on" : ""}">${T("Create account")}</button>
+        </div>
+        <form id="authForm">
+          ${register ? `<input id="authName" placeholder="${T("Your name")}" maxlength="40" required autocomplete="name">` : ""}
+          <input id="authEmail" type="email" placeholder="${T("Email")}" required autocomplete="email">
+          <input id="authPass" type="password" placeholder="${T("Password")}" required minlength="${register ? 8 : 6}" autocomplete="${register ? "new-password" : "current-password"}">
+          <button class="main-btn" type="submit">${T(register ? "Create account" : "Sign in")}</button>
+        </form>
+        ${google}
+        ${register ? "" : `<button class="link-btn" type="button" id="authForgot">${T("Forgot password?")}</button>`}
+        <div class="auth-msg" id="authMsg" role="status"></div></div>`;
+      body.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { accountMode = b.dataset.mode; renderAccount(); });
+      const say = (text, ok) => { const m = $("authMsg"); if (m) { m.textContent = text; m.className = "auth-msg" + (ok ? " ok" : ""); } };
+      const explain = error => {
+        const code = (error && error.code) || "";
+        if (code.includes("email-already-in-use")) return T("This email already has an account. Sign in instead.");
+        if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return T("Wrong email or password.");
+        if (code.includes("weak-password")) return T("Use a longer password.");
+        if (code.includes("too-many-requests")) return T("Too many tries. Please wait and try again.");
+        return T("Something went wrong. Please try again.") + (code ? " (" + code + ")" : "");
+      };
+      const { auth, mod } = accountAuth;
+      $("authForm").onsubmit = async event => {
+        event.preventDefault();
+        const button = event.target.querySelector(".main-btn");
+        const email = $("authEmail").value.trim(), password = $("authPass").value;
+        button.disabled = true;
+        try {
+          if (register) {
+            const name = $("authName").value.trim();
+            const result = await mod.createUserWithEmailAndPassword(auth, email, password);
+            await mod.updateProfile(result.user, { displayName: name });
+            accountUser = auth.currentUser;
+            try { localStorage.setItem("mumin_reviewer_name", name); } catch (error) {}
+            await mod.sendEmailVerification(result.user).catch(() => {});
+            paintAccountButton();
+            showToast(T("Account created"));
+          } else {
+            await mod.signInWithEmailAndPassword(auth, email, password);
+          }
+          renderAccount();
+        } catch (error) { say(explain(error)); button.disabled = false; }
+      };
+      if ($("authGoogle")) $("authGoogle").onclick = async () => {
+        try { await mod.signInWithPopup(auth, new mod.GoogleAuthProvider()); renderAccount(); }
+        catch (error) { say(explain(error)); }
+      };
+      if ($("authForgot")) $("authForgot").onclick = async () => {
+        const email = $("authEmail").value.trim();
+        if (!email) return say(T("Type your email first."));
+        try { await mod.sendPasswordResetEmail(auth, email); say(T("If that email has an account, a reset link has been sent."), true); }
+        catch (error) { say(explain(error)); }
+      };
+    }
+    $("accountOpen").addEventListener("click", openAccount);
+    try { if (localStorage.getItem("apvilo_signed_in")) loadAuth().catch(() => {}); } catch (error) {}
+
     async function renderSettings() {
+      if (panelView === "account") return;
       let info = null;
       if (NativeStore.plugin) {
         try { info = await NativeStore.plugin.getSettings(); } catch (error) {} // older APK
@@ -1653,6 +1837,7 @@
     }
     function openSettings() {
       pushNav({ settings: true });
+      panelView = "settings";
       $("settingsModal").classList.add("show");
       document.body.style.overflow = "hidden";
       renderSettings();
