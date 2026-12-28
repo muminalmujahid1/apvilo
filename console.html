@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APVILO Developer Console</title>
+<link rel="icon" href="./assets/apvilo-logo.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f7fb;color:#14183a;line-height:1.5}
+header{background:#fff;border-bottom:1px solid #e3e6f0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:800;color:#141a5c;font-size:18px}
+main{max-width:620px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e3e6f0;border-radius:16px;padding:20px;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;padding:11px 12px;border:1.5px solid #d5d9e8;border-radius:10px;font:inherit}
+input:focus,textarea:focus{outline:none;border-color:#2536e0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:auto;margin-top:5px}
+button{border:0;border-radius:22px;padding:11px 20px;font:inherit;font-weight:700;background:#2536e0;color:#fff;cursor:pointer}
+button.plain{background:#eef0fb;color:#141a5c;padding:8px 14px;font-size:14px}
+button:disabled{opacity:.6}
+ul{padding-left:20px;margin:8px 0}
+.muted{color:#636a85;font-size:14px}
+.status{border-radius:12px;padding:12px 14px;margin-bottom:16px;font-weight:600}
+.pending{background:#fff4d6;color:#7a5600}.verified{background:#ddf6e8;color:#0d6b3b}
+.rejected,.suspended,.error{background:#fde4e7;color:#8f1d2c}
+#message{margin-top:12px;border-radius:10px;padding:10px 12px}
+#message:empty{display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">APVILO Developer Console</div>
+  <button id="signOut" class="plain" hidden>Sign out</button>
+</header>
+<main>
+  <section id="welcome" class="card">
+    <h1>Publish your apps on APVILO</h1>
+    <p>Create a free developer account. Every account is reviewed before it can publish.</p>
+    <button id="signIn">Sign in with Google</button>
+    <p class="muted">Open this page in Chrome or another browser, not inside the APVILO app.</p>
+  </section>
+
+  <section id="account" hidden>
+    <div id="status" class="status" hidden></div>
+    <form id="profile" class="card">
+      <h2>Developer profile</h2>
+      <p class="muted" id="who"></p>
+      <label for="dev_name">Developer name (shown in the store)</label>
+      <input id="dev_name" required minlength="2" maxlength="50">
+      <label for="contact_email">Contact email</label>
+      <input id="contact_email" type="email" required maxlength="120">
+      <label for="website">Website (optional)</label>
+      <input id="website" type="url" maxlength="200" placeholder="https://">
+      <label for="about">About you or your company (optional)</label>
+      <textarea id="about" maxlength="500" rows="3"></textarea>
+      <h2 style="margin-top:20px">Developer rules</h2>
+      <ul class="muted">
+        <li>No malware, spyware or hidden data collection.</li>
+        <li>Publish only apps you have the right to publish.</li>
+        <li>No copies of other apps, brands or people.</li>
+        <li>No adult, gambling, hateful or illegal content.</li>
+        <li>APVILO may reject or remove any app or account.</li>
+      </ul>
+      <label class="check"><input id="agree" type="checkbox" required> I accept the developer rules.</label>
+      <p><button id="save" type="submit">Send for verification</button></p>
+      <div id="message"></div>
+    </form>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const API = "https://muminappstore.muminalmujahid21.workers.dev";
+const auth = getAuth(initializeApp({
+  apiKey: "AIzaSyBordBjv2FqihN2fGmF7oaDUDvHO0r3Gz4",
+  authDomain: "apvilo.firebaseapp.com",
+  projectId: "apvilo",
+  appId: "1:866481299292:web:888128d32ea3c50d476b99"
+}));
+const $ = id => document.getElementById(id);
+const FIELDS = ["dev_name", "contact_email", "website", "about"];
+
+function say(text, bad) {
+  $("message").textContent = text;
+  $("message").className = bad ? "error" : "verified";
+}
+
+async function api(method, body) {
+  const token = await auth.currentUser.getIdToken();
+  const res = await fetch(API + "/api/dev/me", {
+    method, cache: "no-store",
+    headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+    body: body && JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) throw new Error(data.message || "Request failed");
+  return data.developer;
+}
+
+function show(dev) {
+  const box = $("status");
+  box.hidden = !dev;
+  $("save").hidden = dev?.status === "suspended";
+  if (!dev) return;
+  const text = {
+    pending: "Waiting for verification.",
+    verified: "Verified developer. App submission is coming soon.",
+    rejected: "Not approved. Correct your details and send again.",
+    suspended: "This account is suspended."
+  };
+  box.className = "status " + dev.status;
+  box.textContent = text[dev.status] + (dev.note ? " Reason: " + dev.note : "");
+  for (const f of FIELDS) $(f).value = dev[f] || "";
+  $("agree").checked = true;
+  $("save").textContent = "Save changes";
+}
+
+$("signIn").onclick = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { alert("Sign-in failed: " + (e.code || e.message)); }
+};
+$("signOut").onclick = () => signOut(auth).then(() => location.reload());
+
+onAuthStateChanged(auth, async user => {
+  $("welcome").hidden = !!user;
+  $("account").hidden = !user;
+  $("signOut").hidden = !user;
+  if (!user) return;
+  $("who").textContent = "Signed in as " + user.email;
+  $("contact_email").value = user.email;
+  try { show(await api("GET")); } catch (e) { say(e.message, true); }
+});
+
+$("profile").onsubmit = async event => {
+  event.preventDefault();
+  $("save").disabled = true;
+  const body = { agree: $("agree").checked };
+  for (const f of FIELDS) body[f] = $(f).value.trim();
+  try { show(await api("PUT", body)); say("Saved.", false); }
+  catch (e) { say(e.message, true); }
+  $("save").disabled = false;
+};
+</script>
+</body>
+</html>
