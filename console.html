@@ -14,7 +14,7 @@ main{max-width:620px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid #e3e6f0;border-radius:16px;padding:20px;margin-bottom:16px}
 h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 8px}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-input,textarea{width:100%;padding:11px 12px;border:1.5px solid #d5d9e8;border-radius:10px;font:inherit}
+input,textarea,select{width:100%;padding:11px 12px;border:1.5px solid #d5d9e8;border-radius:10px;font:inherit}
 input:focus,textarea:focus{outline:none;border-color:#2536e0}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:auto;margin-top:5px}
 button{border:0;border-radius:22px;padding:11px 20px;font:inherit;font-weight:700;background:#2536e0;color:#fff;cursor:pointer}
@@ -27,6 +27,10 @@ ul{padding-left:20px;margin:8px 0}
 .rejected,.suspended,.error{background:#fde4e7;color:#8f1d2c}
 #message{margin-top:12px;border-radius:10px;padding:10px 12px}
 #message:empty{display:none}
+.item{border:1px solid #e3e6f0;border-radius:12px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.item img{width:48px;height:48px;border-radius:10px;object-fit:cover;float:left;margin-right:10px}
+.item div.actions{clear:both;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
+progress{width:100%}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -45,6 +49,37 @@ ul{padding-left:20px;margin:8px 0}
 
   <section id="account" hidden>
     <div id="status" class="status" hidden></div>
+    <div id="apps" hidden>
+      <div class="card">
+        <h2>My apps</h2>
+        <div id="appList" class="muted">Loading...</div>
+        <p><button id="newApp" type="button">New app</button></p>
+      </div>
+      <form id="appForm" class="card" hidden>
+        <h2 id="appTitle">New app</h2>
+        <label for="a_name">App name</label>
+        <input id="a_name" required minlength="2" maxlength="50">
+        <label for="a_package_name">Package name (same as inside the APK)</label>
+        <input id="a_package_name" required placeholder="com.company.app" autocapitalize="none" spellcheck="false">
+        <label for="a_version">Version</label>
+        <input id="a_version" required maxlength="30" placeholder="1.0.0">
+        <label for="a_category">Category</label>
+        <select id="a_category" required><option value="">Choose...</option></select>
+        <label for="a_description">Description (at least 20 characters)</label>
+        <textarea id="a_description" required minlength="20" maxlength="4000" rows="5"></textarea>
+        <label for="iconFile">App icon (PNG, JPG or WEBP)</label>
+        <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <label for="shotFiles">Screenshots (up to 8)</label>
+        <input id="shotFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+        <p class="muted" id="kept"></p>
+        <label for="apkFile">APK file (up to 95 MB)</label>
+        <input id="apkFile" type="file" accept=".apk">
+        <progress id="progress" max="100" value="0" hidden></progress>
+        <p><button id="sendApp" type="submit">Submit for review</button>
+           <button id="closeApp" type="button" class="plain">Cancel</button></p>
+        <p class="muted" id="appMessage"></p>
+      </form>
+    </div>
     <form id="profile" class="card">
       <h2>Developer profile</h2>
       <p class="muted" id="who"></p>
@@ -109,16 +144,160 @@ function show(dev) {
   if (!dev) return;
   const text = {
     pending: "Waiting for verification.",
-    verified: "Verified developer. App submission is coming soon.",
+    verified: "Verified developer. You can publish apps.",
     rejected: "Not approved. Correct your details and send again.",
     suspended: "This account is suspended."
   };
   box.className = "status " + dev.status;
+  $("apps").hidden = dev.status !== "verified";
+  if (dev.status === "verified") loadApps();
   box.textContent = text[dev.status] + (dev.note ? " Reason: " + dev.note : "");
   for (const f of FIELDS) $(f).value = dev[f] || "";
   $("agree").checked = true;
   $("save").textContent = "Save changes";
 }
+const CATEGORIES = ["AI","Islamic","Education","Tools","Productivity","Business","Finance",
+  "Communication","Social","Entertainment","Games","Health & Fitness","Photography",
+  "Lifestyle","News & Books","Developer Tools"];
+for (const c of CATEGORIES) $("a_category").add(new Option(c, c));
+const APP_FIELDS = ["name", "package_name", "version", "category", "description"];
+let editing = { id: null, app_id: null, icon_url: "", screenshots: "", apk: false };
+
+async function call(path, method = "GET", body) {
+  const token = await auth.currentUser.getIdToken();
+  const isForm = body instanceof FormData;
+  const res = await fetch(API + path, {
+    method, cache: "no-store",
+    headers: isForm ? { "Authorization": "Bearer " + token }
+      : { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+    body: body && (isForm ? body : JSON.stringify(body))
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) throw new Error(data.message || "Request failed");
+  return data;
+}
+
+function add(parent, tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text || "";
+  parent.append(e);
+  return e;
+}
+
+function item(data, lines, buttons) {
+  const box = add($("appList"), "div");
+  box.className = "item";
+  const img = add(box, "img"); img.src = data.icon_url; img.alt = "";
+  add(box, "strong", data.name);
+  for (const line of lines) add(box, "div", line);
+  const actions = add(box, "div"); actions.className = "actions";
+  for (const [label, run] of buttons) {
+    const b = add(actions, "button", label); b.type = "button"; b.className = "plain";
+    b.onclick = async () => { b.disabled = true; try { await run(); } catch (e) { alert(e.message); } b.disabled = false; };
+  }
+}
+
+async function loadApps() {
+  try {
+    const data = await call("/api/dev/apps");
+    $("appList").textContent = data.apps.length || data.submissions.length ? "" : "No apps yet.";
+    const names = { draft: "Draft (not sent)", pending: "In review", rejected: "Rejected", publishing: "Publishing" };
+    for (const s of data.submissions) {
+      const buttons = [];
+      if (s.status === "pending") buttons.push(["Withdraw", async () => { await call(`/api/dev/submissions/${s.id}/withdraw`, "POST"); await loadApps(); }]);
+      if (s.status === "draft" || s.status === "rejected") {
+        buttons.push(["Edit", async () => openForm(s, s.id, s.app_id)]);
+        buttons.push(["Delete", async () => { if (confirm("Delete this submission?")) { await call(`/api/dev/submissions/${s.id}`, "DELETE"); closeForm(); await loadApps(); } }]);
+      }
+      item(s, ["Version " + s.version + " · " + names[s.status], s.note ? "Reason: " + s.note : ""], buttons);
+    }
+    for (const a of data.apps) {
+      const busy = data.submissions.some(s => s.app_id === a.id);
+      item(a, ["Published · version " + a.version + " · " + a.downloads + " downloads"],
+        busy ? [] : [["Send update", async () => openForm(a, null, a.id)]]);
+    }
+  } catch (e) { $("appList").textContent = e.message; }
+}
+
+function openForm(data, id, appId) {
+  $("appForm").reset();
+  editing = { id, app_id: appId || null, icon_url: data.icon_url || "", screenshots: data.screenshots || "", apk: !!(id && data.release_id) };
+  for (const f of APP_FIELDS) $("a_" + f).value = data[f] || "";
+  $("a_package_name").readOnly = !!appId;
+  $("appTitle").textContent = appId ? "Update " + data.name : (id ? "Edit submission" : "New app");
+  $("kept").textContent = editing.icon_url ? "Files already uploaded are kept unless you choose new ones." : "";
+  $("appMessage").textContent = "";
+  $("appForm").hidden = false;
+  $("appForm").scrollIntoView();
+}
+function closeForm() { $("appForm").hidden = true; }
+$("newApp").onclick = () => openForm({}, null, null);
+$("closeApp").onclick = closeForm;
+
+async function uploadImage(file) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("type", "image");
+  return (await call("/api/upload", "POST", form)).url;
+}
+
+async function uploadApk(id, file) {
+  const token = await auth.currentUser.getIdToken();
+  await new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API}/api/dev/submissions/${id}/apk?name=${encodeURIComponent(file.name)}`);
+    xhr.setRequestHeader("Authorization", "Bearer " + token);
+    xhr.setRequestHeader("Content-Type", "application/vnd.android.package-archive");
+    $("progress").hidden = false;
+    xhr.upload.onprogress = e => { if (e.lengthComputable) $("progress").value = e.loaded / e.total * 100; };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (e) {}
+      xhr.status < 300 && data.success ? resolve() : reject(new Error(data.message || "Upload failed"));
+    };
+    xhr.onerror = () => reject(new Error("Network error. Try again."));
+    xhr.send(file);
+  });
+}
+
+$("appForm").onsubmit = async event => {
+  event.preventDefault();
+  const apk = $("apkFile").files[0];
+  const icon = $("iconFile").files[0];
+  const shots = [...$("shotFiles").files];
+  const note = text => { $("appMessage").textContent = text; };
+  if (!icon && !editing.icon_url) return note("Choose an app icon.");
+  if (!apk && !editing.apk) return note("Choose the APK file.");
+  if (apk && apk.size > 95 * 1024 * 1024) return note("APK must be 95 MB or less.");
+  if (shots.length > 8) return note("Choose up to 8 screenshots.");
+
+  $("sendApp").disabled = true;
+  try {
+    note("Uploading images...");
+    if (icon) editing.icon_url = await uploadImage(icon);
+    if (shots.length) {
+      const urls = [];
+      for (const file of shots) urls.push(await uploadImage(file));
+      editing.screenshots = urls.join("\n");
+    }
+    const body = { app_id: editing.app_id, icon_url: editing.icon_url, screenshots: editing.screenshots };
+    for (const f of APP_FIELDS) body[f] = $("a_" + f).value.trim();
+    note("Saving...");
+    if (editing.id) await call(`/api/dev/submissions/${editing.id}`, "PUT", body);
+    else editing.id = (await call("/api/dev/submissions", "POST", body)).id;
+    if (apk) {
+      note("Uploading APK. Keep this page open...");
+      await uploadApk(editing.id, apk);
+      editing.apk = true;
+    }
+    await call(`/api/dev/submissions/${editing.id}/submit`, "POST");
+    closeForm();
+    alert("Sent for review.");
+  } catch (e) { note(e.message); }
+  $("sendApp").disabled = false;
+  $("progress").hidden = true;
+  await loadApps();
+};
 
 $("signIn").onclick = async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
