@@ -77,6 +77,17 @@ ul{padding-left:20px;margin:10px 0}li{margin:5px 0}
 .empty{text-align:center;padding:44px 20px;color:var(--muted)}
 progress{width:100%;height:12px;accent-color:var(--blue)}
 #message{margin-top:12px;border-radius:10px;padding:10px 12px}#message:empty{display:none}
+dialog{width:min(560px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:20px;padding:0;margin:auto;color:inherit;box-shadow:0 24px 70px rgba(10,14,60,.35)}
+dialog::backdrop{background:rgba(13,17,60,.55);backdrop-filter:blur(3px)}
+.sheet{padding:24px}.sheet h3{margin:18px 0 6px}
+.sheet .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:16px -24px -24px;padding:14px 24px 20px}
+.sheet .buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
+.note{border-radius:10px;padding:10px 13px;margin-top:10px;font-size:14px}.note:empty{display:none}
+.note.good{background:#ddf6e8;color:#0d6b3b}.note.warn{background:#fff4d6;color:#7a5600}.note.bad{background:#fde4e7;color:#8f1d2c}
+.ready{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;margin:10px 0 0}
+.ready li{margin:0;color:var(--muted);font-size:14px}.ready li::before{content:"○";display:inline-block;width:22px}
+.ready li.ok{color:#0d6b3b;font-weight:600}.ready li.ok::before{content:"✓"}
 @media(max-width:760px){.shell{display:block}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{white-space:nowrap}
 .content{padding:16px}.two{grid-template-columns:1fr}.top{padding:0 14px}#userEmail,.brand span{display:none}}
 </style>
@@ -119,7 +130,7 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
     <button type="button" data-view="home" class="on">Dashboard</button>
     <button type="button" data-view="apps">My apps</button>
     <button type="button" data-view="profileView">Developer profile</button>
-    <button type="button" data-view="policy">Policies</button>
+    <button type="button" data-view="policy">Guide &amp; policies</button>
   </nav>
   <main class="content">
     <ol class="progress" id="steps" hidden><li>Account</li><li>Developer profile</li><li>Verification</li></ol>
@@ -153,7 +164,17 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
         <form id="appForm" hidden>
           <div class="head"><h1 id="appTitle">New app</h1><button id="closeApp" type="button" class="plain">Back to my apps</button></div>
           <div class="card">
-            <h2>1. App details</h2>
+            <h2>1. Your APK</h2>
+            <label for="apkFile">APK file (up to 95 MB)</label>
+            <input id="apkFile" type="file" accept=".apk">
+            <div class="note" id="apkNote" role="status"></div>
+            <div class="two">
+              <div><label for="a_package_name">Package name</label><input id="a_package_name" required placeholder="Filled from your APK" autocapitalize="none" spellcheck="false"></div>
+              <div><label for="a_version">Version</label><input id="a_version" required maxlength="30" placeholder="Filled from your APK"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>2. App details</h2>
             <label for="a_name">App name</label>
             <input id="a_name" required minlength="2" maxlength="50">
             <label for="a_description">Description (at least 20 characters)</label>
@@ -162,7 +183,7 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
             <select id="a_category" required><option value="">Choose...</option></select>
           </div>
           <div class="card">
-            <h2>2. Graphics</h2>
+            <h2>3. Graphics</h2>
             <label for="iconFile">App icon (PNG, JPG or WEBP)</label>
             <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
             <div class="previews" id="iconPreview"></div>
@@ -172,17 +193,12 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
             <p class="muted" id="kept"></p>
           </div>
           <div class="card">
-            <h2>3. Release</h2>
-            <div class="two">
-              <div><label for="a_package_name">Package name</label><input id="a_package_name" required placeholder="com.company.app" autocapitalize="none" spellcheck="false"></div>
-              <div><label for="a_version">Version</label><input id="a_version" required maxlength="30" placeholder="1.0.0"></div>
-            </div>
-            <label for="apkFile">APK file (up to 95 MB)</label>
-            <input id="apkFile" type="file" accept=".apk">
-            <p><progress id="progress" max="100" value="0" hidden></progress></p>
+            <h2>Ready to submit?</h2>
+            <ul class="ready" id="ready"></ul>
           </div>
+          <p><progress id="progress" max="100" value="0" hidden></progress></p>
           <button id="sendApp" type="submit">Submit for review</button>
-          <p class="muted" id="appMessage"></p>
+          <p class="note warn" id="appMessage" role="alert"></p>
         </form>
       </div>
     </section>
@@ -217,8 +233,25 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
     </section>
 
     <section id="policy" hidden>
-      <div class="head"><h1>Developer policies</h1></div>
+      <div class="head"><h1>Publishing guide</h1></div>
       <div class="card">
+        <h2>Publish a new app</h2>
+        <ol class="how">
+          <li>Open <b>My apps</b> and press <b>+ New app</b>. Read and accept the terms.</li>
+          <li>Choose your signed release APK (95 MB or less).</li>
+          <li>Add the name, description, category, a square icon and screenshots of your app.</li>
+          <li>Press <b>Submit for review</b> and keep the page open until it finishes.</li>
+          <li>Wait for review. If it is rejected, read the reason, press <b>Edit</b> and submit again.</li>
+        </ol>
+        <h2>After your app is live</h2>
+        <ul>
+          <li>Follow downloads on your <b>Dashboard</b>.</li>
+          <li>To release an update, press <b>Send update</b>, choose the new APK and submit. The old version stays live during review.</li>
+          <li>An update needs the same package name, the same signing key and a higher version code. Keep a backup of your signing key.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Developer policies</h2>
         <ul>
           <li>No malware, spyware or hidden data collection.</li>
           <li>Publish only apps you have the right to publish.</li>
@@ -230,6 +263,34 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
     </section>
   </main>
 </div>
+<dialog id="terms" aria-labelledby="termsTitle">
+  <div class="sheet">
+    <h2 id="termsTitle">Before you publish</h2>
+    <h3>How it works</h3>
+    <ol class="how">
+      <li><b>Add your APK.</b> We read the package name and version for you.</li>
+      <li><b>Describe your app.</b> Name, description, category, icon and screenshots.</li>
+      <li><b>Submit.</b> We review it. When approved, it appears in APVILO.</li>
+    </ol>
+    <h3>Publishing terms</h3>
+    <ul>
+      <li>I own this app or have permission to publish it.</li>
+      <li>No malware, spyware or hidden data collection.</li>
+      <li>No adult, gambling, hateful, violent or illegal content.</li>
+      <li>No copies of other apps, brands or people.</li>
+      <li>I tell users honestly what my app does and what data it uses.</li>
+      <li>APVILO may review, reject or remove any app or account.</li>
+    </ul>
+    <div class="bar">
+      <label class="check" style="margin:0"><input id="termsAgree" type="checkbox"> I have read and agree to these terms.</label>
+      <div class="buttons">
+        <button id="termsCancel" type="button" class="plain">Cancel</button>
+        <button id="termsGo" type="button" disabled>Agree and continue</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
@@ -378,7 +439,8 @@ async function loadApps() {
         buttons.push(["Edit", async () => openForm(s, s.id, s.app_id)]);
         buttons.push(["Delete", async () => { if (confirm("Delete this submission?")) { await call(`/api/dev/submissions/${s.id}`, "DELETE"); await loadApps(); } }]);
       }
-      item(s, s.status, names[s.status], [s.package_name + " · version " + s.version, s.note ? "Reason: " + s.note : ""], buttons);
+      item(s, s.status, names[s.status], [s.package_name + " · version " + s.version, s.note ? "Reason: " + s.note : "",
+        s.status === "pending" ? "Withdraw takes it out of review so you can edit or delete it." : ""], buttons);
     }
     for (const a of data.apps) {
       const busy = data.submissions.some(s => s.app_id === a.id);
@@ -398,12 +460,134 @@ function openForm(data, id, appId) {
   $("appMessage").textContent = "";
   preview("iconPreview", editing.icon_url ? [editing.icon_url] : []);
   preview("shotPreview", editing.screenshots.split("\n").filter(Boolean));
+  apkBlocked = "";
+  apkSay("");
+  checklist();
   $("appForm").hidden = false;
   $("listView").hidden = true;
   window.scrollTo(0, 0);
 }
 function closeForm() { $("appForm").hidden = true; $("listView").hidden = false; window.scrollTo(0, 0); }
-$("newApp").onclick = () => openForm({}, null, null);
+$("newApp").onclick = () => { $("termsAgree").checked = false; $("termsGo").disabled = true; $("terms").showModal(); };
+$("termsAgree").onchange = () => { $("termsGo").disabled = !$("termsAgree").checked; };
+$("termsCancel").onclick = () => $("terms").close();
+$("termsGo").onclick = () => { $("terms").close(); openForm({}, null, null); };
+
+// Reads the package name and version from the APK itself, inside the browser
+async function readApk(file) {
+  const bytes = async (from, to) => new DataView(await file.slice(from, to).arrayBuffer());
+  const tailStart = Math.max(0, file.size - 65557);
+  const tail = await bytes(tailStart, file.size);
+  let end = tail.byteLength - 22;
+  while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("not a zip");
+  const dirSize = tail.getUint32(end + 12, true), dirStart = tail.getUint32(end + 16, true);
+  if (dirSize > 20e6) throw new Error("too large");
+  const dir = await bytes(dirStart, dirStart + dirSize);
+  const utf8 = new TextDecoder();
+  for (let p = 0; p + 46 <= dir.byteLength && dir.getUint32(p, true) === 0x02014b50;) {
+    const nameLength = dir.getUint16(p + 28, true);
+    const name = utf8.decode(new Uint8Array(dir.buffer, p + 46, nameLength));
+    if (name === "AndroidManifest.xml") {
+      const method = dir.getUint16(p + 10, true), size = dir.getUint32(p + 20, true), local = dir.getUint32(p + 42, true);
+      if (size > 5e6) throw new Error("too large");
+      const head = await bytes(local, local + 30);
+      const from = local + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+      let data = file.slice(from, from + size);
+      if (method === 8) data = await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      return readManifest(new DataView(await data.arrayBuffer()));
+    }
+    p += 46 + nameLength + dir.getUint16(p + 30, true) + dir.getUint16(p + 32, true);
+  }
+  throw new Error("no manifest");
+}
+
+// Android's compiled XML: a string table, attribute ids, then the elements
+function readManifest(view) {
+  const strings = [], ids = [], info = { packageName: "", version: "", debug: false };
+  for (let p = 8; p + 8 <= view.byteLength;) {
+    const type = view.getUint16(p, true), size = view.getUint32(p + 4, true);
+    if (size < 8) break;
+    if (type === 0x0001) {
+      const count = view.getUint32(p + 8, true), isUtf8 = view.getUint32(p + 16, true) & 256;
+      const base = p + view.getUint32(p + 20, true);
+      for (let i = 0; i < count; i++) {
+        let q = base + view.getUint32(p + 28 + i * 4, true), length;
+        if (isUtf8) {
+          q += view.getUint8(q) & 128 ? 2 : 1;
+          length = view.getUint8(q++);
+          if (length & 128) length = (length & 127) << 8 | view.getUint8(q++);
+          strings.push(new TextDecoder().decode(new Uint8Array(view.buffer, q, length)));
+        } else {
+          length = view.getUint16(q, true); q += 2;
+          if (length & 0x8000) { length = (length & 0x7fff) << 16 | view.getUint16(q, true); q += 2; }
+          strings.push(new TextDecoder("utf-16le").decode(new Uint8Array(view.buffer, q, length * 2)));
+        }
+      }
+    } else if (type === 0x0180) {
+      for (let q = p + 8; q < p + size; q += 4) ids.push(view.getUint32(q, true));
+    } else if (type === 0x0102) {
+      const element = strings[view.getUint32(p + 20, true)];
+      const first = p + 16 + view.getUint16(p + 24, true), width = view.getUint16(p + 26, true);
+      for (let i = 0; i < view.getUint16(p + 28, true); i++) {
+        const a = first + i * width, nameIndex = view.getUint32(a + 4, true);
+        const kind = view.getUint8(a + 15), value = view.getUint32(a + 16, true);
+        const text = kind === 3 ? strings[value] : "";
+        if (element === "manifest" && strings[nameIndex] === "package") info.packageName = text;
+        if (element === "manifest" && ids[nameIndex] === 0x0101021c) info.version = text;
+        if (element === "application" && ids[nameIndex] === 0x0101000f) info.debug = value !== 0;
+      }
+      if (element === "application") break;
+    }
+    p += size;
+  }
+  if (!info.packageName) throw new Error("no package");
+  return info;
+}
+
+let apkBlocked = "";
+function apkSay(text, kind) { $("apkNote").textContent = text; $("apkNote").className = "note " + (kind || ""); }
+function checklist() {
+  const value = id => $(id).value.trim();
+  const items = [
+    ["APK file", !!($("apkFile").files[0] || editing.apk) && !apkBlocked],
+    ["Package name and version", !!(value("a_package_name") && value("a_version"))],
+    ["App name", value("a_name").length >= 2],
+    ["Description (20+ characters)", value("a_description").length >= 20],
+    ["Category", !!value("a_category")],
+    ["App icon", !!($("iconFile").files[0] || editing.icon_url)],
+    ["Screenshots (recommended)", !!($("shotFiles").files.length || editing.screenshots)]
+  ];
+  $("ready").textContent = "";
+  for (const [text, ok] of items) add($("ready"), "li", text).className = ok ? "ok" : "";
+}
+$("appForm").addEventListener("input", checklist);
+$("appForm").addEventListener("change", () => { $("appMessage").textContent = ""; checklist(); });
+
+$("apkFile").onchange = async () => {
+  const file = $("apkFile").files[0];
+  apkBlocked = "";
+  $("a_package_name").readOnly = !!editing.app_id;
+  apkSay("");
+  if (!file) return checklist();
+  try {
+    const apk = await readApk(file);
+    if ($("apkFile").files[0] !== file) return;
+    if (editing.app_id && apk.packageName !== $("a_package_name").value) {
+      apkBlocked = "This APK is a different app (" + apk.packageName + "). An update must keep the same package name.";
+      apkSay(apkBlocked, "bad");
+    } else {
+      $("a_package_name").value = apk.packageName;
+      $("a_package_name").readOnly = true;
+      if (/^[0-9A-Za-z][0-9A-Za-z._-]{0,29}$/.test(apk.version)) $("a_version").value = apk.version;
+      if (apk.debug) apkSay("This is a debug APK. It is fine for a test, but later updates may fail to install. Publish a signed release APK.", "warn");
+      else apkSay("Package name and version were read from your APK.", "good");
+    }
+  } catch (e) {
+    apkSay("We could not read this APK. Type the package name exactly as it is in your app.", "warn");
+  }
+  checklist();
+};
 $("closeApp").onclick = closeForm;
 
 async function uploadImage(file) {
@@ -437,7 +621,8 @@ $("appForm").onsubmit = async event => {
   const apk = $("apkFile").files[0];
   const icon = $("iconFile").files[0];
   const shots = [...$("shotFiles").files];
-  const note = text => { $("appMessage").textContent = text; };
+  const note = text => { $("appMessage").textContent = text; $("appMessage").scrollIntoView({ block: "nearest" }); };
+  if (apkBlocked) return note(apkBlocked);
   if (!icon && !editing.icon_url) return note("Choose an app icon.");
   if (!apk && !editing.apk) return note("Choose the APK file.");
   if (apk && apk.size > 95 * 1024 * 1024) return note("APK must be 95 MB or less.");
