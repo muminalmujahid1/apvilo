@@ -189,12 +189,6 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
 
     <section id="profileView" hidden>
       <div class="head"><div><h1 id="profileTitle">Developer profile</h1><p class="muted" id="profileSub" hidden>Your account is ready. Tell us who is publishing, then we verify you.</p></div></div>
-      <div id="linkBox" class="card" hidden>
-        <strong>Already have a developer account with Google?</strong>
-        <p class="muted">Connect it once. After that, Google and Yumnela both open the same account.</p>
-        <button id="linkGoogle" type="button" class="plain" style="margin-top:12px">Connect my Google developer account</button>
-        <p id="linkMessage" class="error" hidden></p>
-      </div>
       <div id="linked" class="card" hidden>
         <strong>Yumnela sign-in connected</strong>
         <p class="muted" id="linkedName"></p>
@@ -207,6 +201,11 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
         <div class="two">
           <div><label for="contact_email">Contact email</label><input id="contact_email" type="email" required maxlength="120"></div>
           <div><label for="website">Website (optional)</label><input id="website" type="url" maxlength="200" placeholder="https://"></div>
+        </div>
+        <div id="linkBox" hidden>
+          <p class="error" role="alert" style="padding:12px 14px;border-radius:12px">This email already has a developer account.</p>
+          <button id="linkGoogle" type="button" class="provider" style="margin-top:8px;padding:13px 10px;gap:8px;font-size:14px"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Connect Google developer account</button>
+          <p id="linkMessage" class="error" role="alert" style="padding:10px 14px;border-radius:12px" hidden></p>
         </div>
         <label for="about">About you or your company (optional)</label>
         <textarea id="about" maxlength="500" rows="3"></textarea>
@@ -268,7 +267,7 @@ async function api(method, body) {
     body: body && JSON.stringify(body)
   });
   const data = await res.json();
-  if (!res.ok || !data.success) throw new Error(data.message || "Request failed");
+  if (!res.ok || !data.success) throw Object.assign(new Error(data.message || "Request failed"), { code: data.code });
   return data.developer;
 }
 
@@ -284,7 +283,7 @@ function show(dev) {
   $("save").hidden = dev?.status === "suspended";
   $("locked").hidden = dev?.status === "verified";
   $("appsBody").hidden = dev?.status !== "verified";
-  $("linkBox").hidden = !!dev || !yumnela;
+  $("linkBox").hidden = true;
   $("linked").hidden = !dev?.yumnela;
   $("linkedName").textContent = dev?.yumnela || "";
   $("unlink").hidden = !!yumnela;
@@ -548,6 +547,8 @@ $("linkGoogle").onclick = async () => {
   $("linkGoogle").disabled = false;
 };
 
+$("contact_email").addEventListener("input", () => { $("linkBox").hidden = true; });
+
 $("unlink").onclick = async () => {
   if (!confirm("Disconnect Yumnela sign-in from this developer account?")) return;
   try { await call("/api/dev/link", "DELETE"); show(await api("GET")); view("profileView"); }
@@ -610,8 +611,15 @@ $("profile").onsubmit = async event => {
   $("save").disabled = true;
   const body = { agree: $("agree").checked };
   for (const f of FIELDS) body[f] = $(f).value.trim();
+  $("linkBox").hidden = true;
+  say("", false);
   try { show(await api("PUT", body)); say("Saved.", false); }
-  catch (e) { say(e.message, true); }
+  catch (e) {
+    if (e.code === "link_required") {
+      $("linkBox").hidden = false;
+      $("linkBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    } else say(e.message, true);
+  }
   $("save").disabled = false;
 };
 </script>
