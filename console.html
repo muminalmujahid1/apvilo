@@ -18,6 +18,22 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;backg
 .user{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
 button,.btn{border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
 button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:wait}
+.topin{background:#fff;color:var(--navy);border:1px solid var(--line);padding:8px 18px;font-size:14px}
+.auth{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:24px}
+.auth .box{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px 30px;text-align:center}
+.auth .mark{width:64px;height:64px;margin-bottom:8px}
+.provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:14px;padding:13px;background:#fff;color:var(--navy);border:1.5px solid #d6dae9;border-radius:28px}
+.provider:hover{background:var(--soft);filter:none}
+.provider svg,.provider img{width:22px;height:22px}
+.switch{margin-top:22px;font-size:14px;color:var(--muted)}
+.switch button,.link{background:none;border:0;color:var(--blue);padding:0;font-weight:700}
+.auth small{display:block;margin-top:16px;font-size:12.5px;color:var(--muted)}
+#authMsg{color:#8f1d2c;font-size:14px;margin-top:12px}
+.progress{display:flex;gap:8px;margin-bottom:20px;list-style:none;padding:0}
+.progress li{flex:1;margin:0;border-top:4px solid var(--line);padding-top:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.progress li.done{border-color:#13894b;color:#0d6b3b}.progress li.now{border-color:var(--blue);color:var(--blue)}
+.shell.onboard{display:block}.shell.onboard nav{display:none}.shell.onboard .content{max-width:640px;margin:0 auto}
+details{margin-top:14px;font-size:14px;color:var(--muted)}summary{cursor:pointer;color:var(--blue);font-weight:600}
 button.plain{background:#fff;color:var(--navy);border:1px solid var(--line);padding:8px 14px;font-size:14px}
 h1{font-size:25px;letter-spacing:-.01em}h2{font-size:18px}h3{font-size:15px}
 .muted{color:var(--muted);font-size:14px}
@@ -68,20 +84,33 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
 <body>
 <header class="top">
   <div class="brand"><i><img src="./assets/apvilo-logo.png" alt=""></i>APVILO <span>Developer Console</span></div>
-  <div class="user"><span id="userEmail"></span><button id="signOut" class="plain" hidden>Sign out</button></div>
+  <div class="user"><span id="userEmail"></span><button id="topLogin" class="topin" type="button" hidden>Log in</button><button id="signOut" class="plain" hidden>Sign out</button></div>
 </header>
 
-<section id="welcome">
+<section id="welcome" hidden>
   <div class="hero">
     <h1>Publish your Android apps on APVILO</h1>
     <p>A free developer account to submit apps, send updates and follow your downloads. Every app is reviewed before it goes live.</p>
-    <button id="signIn">Sign in with Google</button>
+    <button id="start" type="button">Get started</button>
     <small>Open this page in Chrome or another browser, not inside the APVILO app.</small>
   </div>
   <div class="steps">
     <div class="card"><b>1</b><h3>Create your account</h3><p class="muted">Sign in and tell us your developer name and contact email.</p></div>
     <div class="card"><b>2</b><h3>Get verified</h3><p class="muted">We check your profile. Verification is free.</p></div>
     <div class="card"><b>3</b><h3>Submit your app</h3><p class="muted">Upload the APK and store details. Once approved, it is live.</p></div>
+  </div>
+</section>
+
+<section id="auth" class="auth" hidden>
+  <div class="box">
+    <img class="mark" src="./assets/apvilo-logo.png" alt="">
+    <h1 id="authTitle"></h1>
+    <p class="muted" id="authSub"></p>
+    <button id="google" class="provider" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button>
+    <button id="yumnela" class="provider" type="button"><img src="https://yumnela-account.muminalmujahid21.workers.dev/logo.png" alt="">Continue with Yumnela</button>
+    <div id="authMsg" role="alert"></div>
+    <div class="switch"><span id="switchText"></span> <button type="button" id="switchMode"></button></div>
+    <small>By continuing you agree to the APVILO developer policies.</small>
   </div>
 </section>
 
@@ -93,6 +122,7 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
     <button type="button" data-view="policy">Policies</button>
   </nav>
   <main class="content">
+    <ol class="progress" id="steps" hidden><li>Account</li><li>Developer profile</li><li>Verification</li></ol>
     <div id="status" class="status" hidden></div>
 
     <section id="home">
@@ -158,7 +188,7 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
     </section>
 
     <section id="profileView" hidden>
-      <div class="head"><h1>Developer profile</h1></div>
+      <div class="head"><div><h1 id="profileTitle">Developer profile</h1><p class="muted" id="profileSub" hidden>Your account is ready. Tell us who is publishing, then we verify you.</p></div></div>
       <form id="profile" class="card">
         <p class="muted" id="who"></p>
         <label for="dev_name">Developer name (shown in the store)</label>
@@ -170,6 +200,7 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
         <label for="about">About you or your company (optional)</label>
         <textarea id="about" maxlength="500" rows="3"></textarea>
         <label class="check"><input id="agree" type="checkbox" required> I have read and accept the developer policies.</label>
+        <details><summary>Read the developer policies</summary><ul><li>No malware, spyware or hidden data collection.</li><li>Publish only apps you have the right to publish.</li><li>No copies of other apps, brands or people.</li><li>No adult, gambling, hateful or illegal content.</li><li>APVILO may reject or remove any app or account.</li></ul></details>
         <p style="margin-top:16px"><button id="save" type="submit">Send for verification</button></p>
         <div id="message"></div>
       </form>
@@ -202,6 +233,15 @@ const auth = getAuth(initializeApp({
   appId: "1:866481299292:web:888128d32ea3c50d476b99"
 }));
 const $ = id => document.getElementById(id);
+const YUMNELA = "https://yumnela-account.muminalmujahid21.workers.dev";
+const KEY = "apvilo_dev_yumnela";
+let yumnela = null;   // { token, user } when signed in with Yumnela
+try { yumnela = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+const keep = value => {
+  yumnela = value;
+  try { value ? localStorage.setItem(KEY, JSON.stringify(value)) : localStorage.removeItem(KEY); } catch (e) {}
+};
+const getToken = async () => yumnela ? yumnela.token : auth.currentUser.getIdToken();
 const FIELDS = ["dev_name", "contact_email", "website", "about"];
 
 function say(text, bad) {
@@ -210,7 +250,7 @@ function say(text, bad) {
 }
 
 async function api(method, body) {
-  const token = await auth.currentUser.getIdToken();
+  const token = await getToken();
   const res = await fetch(API + "/api/dev/me", {
     method, cache: "no-store",
     headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
@@ -224,6 +264,12 @@ async function api(method, body) {
 function show(dev) {
   const box = $("status");
   box.hidden = !dev;
+  // A new developer is guided step by step, without the menus
+  $("account").classList.toggle("onboard", !dev);
+  $("profileTitle").textContent = dev ? "Developer profile" : "Set up your developer profile";
+  $("profileSub").hidden = !!dev;
+  $("steps").hidden = dev?.status === "verified";
+  [...$("steps").children].forEach((li, i) => li.className = i < (dev ? 2 : 1) ? "done" : (i === (dev ? 2 : 1) ? "now" : ""));
   $("save").hidden = dev?.status === "suspended";
   $("locked").hidden = dev?.status === "verified";
   $("appsBody").hidden = dev?.status !== "verified";
@@ -262,7 +308,7 @@ const APP_FIELDS = ["name", "package_name", "version", "category", "description"
 let editing = { id: null, app_id: null, icon_url: "", screenshots: "", apk: false };
 
 async function call(path, method = "GET", body) {
-  const token = await auth.currentUser.getIdToken();
+  const token = await getToken();
   const isForm = body instanceof FormData;
   const res = await fetch(API + path, {
     method, cache: "no-store",
@@ -354,7 +400,7 @@ async function uploadImage(file) {
 }
 
 async function uploadApk(id, file) {
-  const token = await auth.currentUser.getIdToken();
+  const token = await getToken();
   await new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}/api/dev/submissions/${id}/apk?name=${encodeURIComponent(file.name)}`);
@@ -411,21 +457,108 @@ $("appForm").onsubmit = async event => {
   await loadApps();
 };
 
-$("signIn").onclick = async () => {
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { alert("Sign-in failed: " + (e.code || e.message)); }
+// Screens: welcome -> sign in -> console
+let mode = "register";
+function screen(name) {
+  $("welcome").hidden = name !== "welcome";
+  $("auth").hidden = name !== "auth";
+  $("account").hidden = name !== "account";
+  $("topLogin").hidden = name === "account" || (name === "auth" && mode === "login");
+  $("signOut").hidden = name !== "account";
+  if (name !== "account") $("userEmail").textContent = "";
+  window.scrollTo(0, 0);
+}
+function openAuth(next) {
+  mode = next;
+  const login = mode === "login";
+  $("authTitle").textContent = login ? "Log in" : "Create your developer account";
+  $("authSub").textContent = login ? "Welcome back to APVILO Developer Console" : "Choose how you want to continue";
+  $("switchText").textContent = login ? "New to APVILO?" : "Already have an account?";
+  $("switchMode").textContent = login ? "Create account" : "Log in";
+  $("authMsg").textContent = "";
+  screen("auth");
+}
+$("start").onclick = () => openAuth("register");
+$("topLogin").onclick = () => openAuth("login");
+$("switchMode").onclick = () => openAuth(mode === "login" ? "register" : "login");
+
+$("google").onclick = async () => {
+  $("authMsg").textContent = "";
+  try {
+    keep(null);
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e) {
+    if (!/popup-closed|cancelled-popup/.test(e.code || "")) $("authMsg").textContent = "Sign-in failed. " + (e.code || e.message);
+  }
 };
-$("signOut").onclick = () => signOut(auth).then(() => location.reload());
+
+const hex = buffer => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, "0")).join("");
+$("yumnela").onclick = async () => {
+  const verifier = hex(crypto.getRandomValues(new Uint8Array(24)));
+  const state = hex(crypto.getRandomValues(new Uint8Array(16)));
+  try { sessionStorage.setItem(KEY, JSON.stringify({ verifier, state })); } catch (e) {}
+  const challenge = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const query = new URLSearchParams({ return: location.origin + location.pathname, challenge, state });
+  location.href = YUMNELA + "/?" + query + (mode === "register" ? "#create" : "");
+};
+
+async function yumnelaCall(path, body, token) {
+  const res = await fetch(YUMNELA + path, {
+    method: body ? "POST" : "GET", cache: "no-store",
+    headers: Object.assign({ "Content-Type": "application/json" }, token ? { "Authorization": "Bearer " + token } : {}),
+    body: body && JSON.stringify(body)
+  });
+  return { status: res.status, data: await res.json() };
+}
+
+$("signOut").onclick = async () => {
+  if (yumnela) { try { await yumnelaCall("/api/logout", {}, yumnela.token); } catch (e) {} keep(null); }
+  try { await signOut(auth); } catch (e) {}
+  location.reload();
+};
+
+async function enter(label, contact) {
+  screen("account");
+  $("userEmail").textContent = label;
+  $("who").textContent = "Signed in as " + label;
+  if (contact) $("contact_email").value = contact;
+  try { const dev = await api("GET"); show(dev); if (dev) view("home"); }
+  catch (e) {
+    view("profileView");
+    say(yumnela && /sign in/i.test(e.message) ? "Yumnela sign-in is not ready on the server yet. Sign out and use Google for now." : e.message, true);
+  }
+}
+
+// Coming back from Yumnela with a one-time code
+async function finishYumnela() {
+  const params = new URLSearchParams(location.search), code = params.get("yumnela_code");
+  if (!code) return;
+  let started = null;
+  try { started = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+  // Only accept a sign-in that this tab started
+  if (!started || started.state !== params.get("state")) return;
+  const result = await yumnelaCall("/api/exchange", { code, verifier: started.verifier });
+  if (!result.data.success) throw new Error(result.data.message);
+  keep({ token: result.data.token, user: result.data.user });
+  try { await signOut(auth); } catch (e) {}
+}
+
+let failed = "";
+const returned = finishYumnela().catch(e => { failed = "Sign-in failed. Please try again."; });
 
 onAuthStateChanged(auth, async user => {
-  $("welcome").hidden = !!user;
-  $("account").hidden = !user;
-  $("signOut").hidden = !user;
-  if (!user) return;
-  $("userEmail").textContent = user.email;
-  $("who").textContent = "Signed in as " + user.email;
-  $("contact_email").value = user.email;
-  try { show(await api("GET")); } catch (e) { say(e.message, true); }
+  await returned;
+  if (yumnela) {
+    try {
+      const me = await yumnelaCall("/api/me", null, yumnela.token);
+      if (me.status === 401) keep(null);
+    } catch (e) {}
+  }
+  if (yumnela) return enter("@" + yumnela.user.username, "");
+  if (user) return enter(user.email, user.email);
+  if (failed) { openAuth("login"); $("authMsg").textContent = failed; failed = ""; return; }
+  if ($("auth").hidden) screen("welcome");
 });
 
 $("profile").onsubmit = async event => {
