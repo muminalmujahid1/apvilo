@@ -189,6 +189,17 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
 
     <section id="profileView" hidden>
       <div class="head"><div><h1 id="profileTitle">Developer profile</h1><p class="muted" id="profileSub" hidden>Your account is ready. Tell us who is publishing, then we verify you.</p></div></div>
+      <div id="linkBox" class="card" hidden>
+        <strong>Already have a developer account with Google?</strong>
+        <p class="muted">Connect it once. After that, Google and Yumnela both open the same account.</p>
+        <button id="linkGoogle" type="button" class="plain" style="margin-top:12px">Connect my Google developer account</button>
+        <p id="linkMessage" class="error" hidden></p>
+      </div>
+      <div id="linked" class="card" hidden>
+        <strong>Yumnela sign-in connected</strong>
+        <p class="muted" id="linkedName"></p>
+        <button id="unlink" type="button" class="plain" hidden>Disconnect</button>
+      </div>
       <form id="profile" class="card">
         <p class="muted" id="who"></p>
         <label for="dev_name">Developer name (shown in the store)</label>
@@ -273,6 +284,10 @@ function show(dev) {
   $("save").hidden = dev?.status === "suspended";
   $("locked").hidden = dev?.status === "verified";
   $("appsBody").hidden = dev?.status !== "verified";
+  $("linkBox").hidden = !!dev || !yumnela;
+  $("linked").hidden = !dev?.yumnela;
+  $("linkedName").textContent = dev?.yumnela || "";
+  $("unlink").hidden = !!yumnela;
   if (!dev) { view("profileView"); return; }
   const text = {
     pending: "Waiting for verification.",
@@ -511,6 +526,34 @@ async function yumnelaCall(path, body, token) {
   return { status: res.status, data: await res.json() };
 }
 
+let linking = false;
+$("linkGoogle").onclick = async () => {
+  const note = text => { $("linkMessage").textContent = text; $("linkMessage").hidden = !text; };
+  note("");
+  linking = true;
+  $("linkGoogle").disabled = true;
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const result = await signInWithPopup(auth, provider);
+    await call("/api/dev/link", "POST", { google_token: await result.user.getIdToken(true) });
+    const dev = await api("GET");
+    show(dev);
+    view("home");
+  } catch (e) {
+    if (!/popup-closed|cancelled-popup/.test(e.code || "")) note(e.message);
+  }
+  try { await signOut(auth); } catch (e) {}
+  linking = false;
+  $("linkGoogle").disabled = false;
+};
+
+$("unlink").onclick = async () => {
+  if (!confirm("Disconnect Yumnela sign-in from this developer account?")) return;
+  try { await call("/api/dev/link", "DELETE"); show(await api("GET")); view("profileView"); }
+  catch (e) { alert(e.message); }
+};
+
 $("signOut").onclick = async () => {
   if (yumnela) { try { await yumnelaCall("/api/logout", {}, yumnela.token); } catch (e) {} keep(null); }
   try { await signOut(auth); } catch (e) {}
@@ -548,6 +591,7 @@ let failed = "";
 const returned = finishYumnela().catch(e => { failed = "Sign-in failed. Please try again."; });
 
 onAuthStateChanged(auth, async user => {
+  if (linking) return;
   await returned;
   if (yumnela) {
     try {
