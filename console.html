@@ -118,7 +118,7 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
     <h1 id="authTitle"></h1>
     <p class="muted" id="authSub"></p>
     <button id="google" class="provider" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button>
-    <button id="yumnela" class="provider" type="button"><img src="https://yumnela-account.muminalmujahid21.workers.dev/logo.png" alt="">Continue with Yumnela</button>
+    <button id="yumnela" class="provider" type="button"><img src="https://account.apvilo.shop/logo.png" alt="">Continue with Yumnela</button>
     <div id="authMsg" role="alert"></div>
     <div class="switch"><span id="switchText"></span> <button type="button" id="switchMode"></button></div>
     <small>By continuing you agree to the APVILO developer policies.</small>
@@ -296,7 +296,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-const API = "https://muminappstore.muminalmujahid21.workers.dev";
+const API = "https://api.apvilo.shop";
 const auth = getAuth(initializeApp({
   apiKey: "AIzaSyBordBjv2FqihN2fGmF7oaDUDvHO0r3Gz4",
   authDomain: "apvilo.firebaseapp.com",
@@ -304,7 +304,7 @@ const auth = getAuth(initializeApp({
   appId: "1:866481299292:web:888128d32ea3c50d476b99"
 }));
 const $ = id => document.getElementById(id);
-const YUMNELA = "https://yumnela-account.muminalmujahid21.workers.dev";
+const YUMNELA = "https://account.apvilo.shop";
 const KEY = "apvilo_dev_yumnela";
 let yumnela = null;   // { token, user } when signed in with Yumnela
 try { yumnela = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}

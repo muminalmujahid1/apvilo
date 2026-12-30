@@ -399,7 +399,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const API_URL = "https://muminappstore.muminalmujahid21.workers.dev/api/apps";
+    const API_URL = "https://api.apvilo.shop/api/apps";
     const FALLBACK_ICON = "./assets/apvilo-logo.png";
 
     // Package names of Android apps, by app id. This is how the APVILO app finds out
@@ -1712,7 +1712,7 @@
     function startPublish() {
       // The github.io address is another site for the Android app, so it opens the
       // phone's browser (and redirects to apvilo.shop). Google blocks sign-in inside apps.
-      window.location.href = inApp() ? "https://muminalmujahid1.github.io/apvilo/console" : "./console";
+      window.location.href = inApp() ? "https://apvilo.shop/console" : "./console";
     }
     async function shareStore() {
       const url = "https://apvilo.shop/";
