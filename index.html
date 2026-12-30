@@ -450,6 +450,11 @@
     /* ---------- Language ---------- */
     const BN = {
       "Install APVILO": "APVILO ইনস্টল",
+      "Privacy Policy": "প্রাইভেসি পলিসি",
+      "Terms of Use": "ব্যবহারের শর্ত",
+      "Support": "সাপোর্ট",
+      "Remove the old APVILO app": "পুরোনো APVILO অ্যাপটি মুছুন",
+      "You no longer need it": "এটা আর লাগবে না",
       "Search apps and games": "অ্যাপ ও গেম খুঁজুন",
       "Games": "গেম",
       "Apps": "অ্যাপ",
@@ -626,7 +631,9 @@
     let installerBusy = false;   // only one install screen at a time
 
     // APVILO itself is handled like an app with id 0
-    const SELF_PACKAGE = "com.muminalmujahid.apvilo";
+    const SELF_PACKAGE = "shop.apvilo.app";
+    const OLD_PACKAGE = "com.muminalmujahid.apvilo";
+    let oldApp = false;   // running inside the app with the old package name
     let selfApp = null;
     function findApp(id) {
       if (selfApp && Number(id) === 0) return selfApp;
@@ -695,7 +702,7 @@
 
     async function refreshInstalled() {
       if (!NativeStore.plugin) return false;
-      const packages = allApps.filter(app => app.packageName && app.downloadUrl).map(app => app.packageName).concat(SELF_PACKAGE);
+      const packages = allApps.filter(app => app.packageName && app.downloadUrl).map(app => app.packageName).concat(SELF_PACKAGE, OLD_PACKAGE);
       const before = JSON.stringify(installedMap);
       const result = await NativeStore.plugin.getInstalled({ packages: packages });
       installedMap = (result && result.results) || {};
@@ -849,13 +856,16 @@
     // Release tags are "apk-<number>" and the APK built with them has versionName "1.0.<number>"
     async function checkSelfUpdate() {
       try {
-        const response = await fetch("https://api.github.com/repos/muminalmujahid1/apvilo-android/releases/latest", { cache: "no-store" });
+        const response = await fetch("https://api.apvilo.shop/api/self", { cache: "no-store" });
         if (!response.ok) return;
-        const tag = String((await response.json()).tag_name || "");
-        const match = /^apk-(\d+)$/.exec(tag);
-        if (!match) return;
+        const release = await response.json();
+        const match = /^apk-(\d+)$/.exec(String(release.tag || ""));
+        if (!match || release.package !== SELF_PACKAGE) return;
+        let info = null;
+        try { info = await NativeStore.plugin.getSettings(); } catch (error) {} // very old APK
+        oldApp = !info || info.package !== SELF_PACKAGE;
         selfApp = { id: 0, name: "APVILO", version: "1.0." + match[1], packageName: SELF_PACKAGE, downloads: null, appUrl: "",
-          downloadUrl: "https://github.com/muminalmujahid1/apvilo-android/releases/download/" + tag + "/apvilo.apk" };
+          downloadUrl: "https://api.apvilo.shop/dl/apvilo.apk?v=" + encodeURIComponent(release.tag) };
         refreshAll();
       } catch (error) { console.warn("Update check failed:", error); }
     }
@@ -866,6 +876,7 @@
     let popupShown = false;
 
     function needsReinstall() {
+      if (oldApp) return true;
       const name = String((installedMap[SELF_PACKAGE] || {}).versionName || "");
       return (Number(name.split(".")[2]) || 0) < FIRST_STABLE_BUILD;
     }
@@ -902,10 +913,16 @@
 
     function renderStoreUpdates() {
       const box = $("selfUpdate");
-      const show = !!(selfApp && NativeStore.ready && nativeState(selfApp).update);
+      const show = !!(selfApp && NativeStore.ready && (oldApp || nativeState(selfApp).update));
       box.hidden = !show;
       if (show) box.innerHTML = `<div><b>${T("A new version of APVILO is available")}</b><small>v${escapeHTML(selfApp.version)}</small></div>` +
         (needsReinstall() ? `<button class="qa" onclick="showUpdatePopup()">${T("Update")}</button>` : nativeQuickHTML(selfApp));
+      // new app installed but the old one is still on the phone
+      if (!show && !oldApp && NativeStore.ready && (installedMap[OLD_PACKAGE] || {}).installed) {
+        box.hidden = false;
+        box.innerHTML = `<div><b>${T("Remove the old APVILO app")}</b><small>${T("You no longer need it")}</small></div>` +
+          `<button class="qa" onclick="removeOldApp()">${T("Uninstall")}</button>`;
+      }
       // once each time the app is opened
       if (show && !popupShown) { popupShown = true; showUpdatePopup(); }
       if (!show) closeUpdatePopup();
@@ -917,6 +934,11 @@
       // needs background downloads, so only on the new APK
       $("updateAll").hidden = !(currentTab === "updates" && !searchOpen && bgDownloads &&
         updatableApps().some(app => progress[app.id] === undefined && !downloaded[app.id]));
+    }
+
+    async function removeOldApp() {
+      try { await NativeStore.plugin.uninstall({ packageName: OLD_PACKAGE }); watchState(); }
+      catch (error) { showToast(T("Could not start uninstall.")); }
     }
 
     async function updateAll() {
@@ -1678,7 +1700,10 @@
       }
       html += group(T("About")) +
         (info ? row("APVILO", T("Version {v}", { v: escapeHTML(info.version) }), button(T("Check for updates"), "checkNow()")) : "") +
-        row(T("Share APVILO"), "", button(T("Share"), "shareStore()"));
+        row(T("Share APVILO"), "", button(T("Share"), "shareStore()")) +
+        row(T("Privacy Policy"), "", button(T("Open"), "location.href='./privacy.html'")) +
+        row(T("Terms of Use"), "", button(T("Open"), "location.href='./terms.html'")) +
+        row(T("Support"), "yumnelaid@gmail.com", "");
       html += `<button class="pub-entry" onclick="openPublish()">
         <span class="pub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
         <span><b>${T("Publish on APVILO")}</b><small>${T("Bring your Android app to our users")}</small></span><i>›</i></button>`;
@@ -1788,7 +1813,7 @@
 
     // On an Android phone (normal browser) the button downloads the APVILO app (APK).
     // Inside the APVILO app itself it stays hidden. Other devices keep the web-app install.
-    const APK_URL = "https://github.com/muminalmujahid1/apvilo-android/releases/latest/download/apvilo.apk";
+    const APK_URL = "https://api.apvilo.shop/dl/apvilo.apk";
     const offerApk = !NativeStore.plugin && /Android/i.test(navigator.userAgent);
     if (offerApk) $("storeInstall").hidden = false;
 

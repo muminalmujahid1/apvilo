@@ -49,7 +49,7 @@ h1{font-size:25px;letter-spacing:-.01em}h2{font-size:18px}h3{font-size:15px}
 nav{background:#fff;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
 nav button{background:none;color:var(--muted);text-align:left;font-weight:600;padding:11px 14px}
 nav button.on{background:#e9ebff;color:var(--blue)}
-.content{padding:28px;max-width:940px;width:100%}
+.content{padding:28px;max-width:940px;width:100%;margin:0 auto}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
 .stats .card strong{display:block;font-size:30px;line-height:1.2;color:var(--navy)}
@@ -121,7 +121,7 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
     <button id="yumnela" class="provider" type="button"><img src="https://account.apvilo.shop/logo.png" alt="">Continue with Yumnela</button>
     <div id="authMsg" role="alert"></div>
     <div class="switch"><span id="switchText"></span> <button type="button" id="switchMode"></button></div>
-    <small>By continuing you agree to the APVILO developer policies.</small>
+    <small>By continuing you agree to the APVILO developer policies, <a href="./terms.html" target="_blank" rel="noopener">Terms</a> · <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</small>
   </div>
 </section>
 
@@ -196,6 +196,7 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
             <h2>Ready to submit?</h2>
             <ul class="ready" id="ready"></ul>
           </div>
+          <p class="note warn" style="margin-bottom:14px">We check every app before approving it. If we find anything harmful or unsafe for people, we will reject it.</p>
           <p><progress id="progress" max="100" value="0" hidden></progress></p>
           <button id="sendApp" type="submit">Submit for review</button>
           <p class="note warn" id="appMessage" role="alert"></p>
@@ -259,6 +260,8 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
           <li>No adult, gambling, hateful or illegal content.</li>
           <li>APVILO may reject or remove any app or account.</li>
         </ul>
+        <p class="muted">We check every app before approving it. If we find anything harmful or unsafe for people, we will reject it.</p>
+        <p class="muted"><a href="./terms.html" target="_blank" rel="noopener">Terms</a> · <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a><br>Support: <a href="mailto:yumnelaid@gmail.com">yumnelaid@gmail.com</a></p>
       </div>
     </section>
   </main>
@@ -281,6 +284,7 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
       <li>I tell users honestly what my app does and what data it uses.</li>
       <li>APVILO may review, reject or remove any app or account.</li>
     </ul>
+    <p class="note warn">We check every app before approving it. If we find anything harmful or unsafe for people, we will reject it.</p>
     <div class="bar">
       <label class="check" style="margin:0"><input id="termsAgree" type="checkbox"> I have read and agree to these terms.</label>
       <div class="buttons">
@@ -353,7 +357,7 @@ function show(dev) {
     pending: "Waiting for verification.",
     verified: "Verified developer. You can publish apps.",
     rejected: "Not approved. Correct your details and send again.",
-    suspended: "This account is suspended."
+    suspended: "This account is blocked. Contact yumnelaid@gmail.com."
   };
   box.className = "status " + dev.status;
   if (dev.status === "verified") loadApps();
