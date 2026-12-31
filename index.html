@@ -450,6 +450,18 @@
     /* ---------- Language ---------- */
     const BN = {
       "Install APVILO": "APVILO ইনস্টল",
+      "Report this app": "এই অ্যাপ সম্পর্কে অভিযোগ",
+      "Harmful or virus": "ক্ষতিকর বা ভাইরাস",
+      "Steals information": "তথ্য চুরি করে",
+      "Adult or unsuitable content": "অশ্লীল বা অনুপযুক্ত বিষয়",
+      "Gambling or fraud": "জুয়া বা প্রতারণা",
+      "Copy of another app": "অন্য অ্যাপের নকল",
+      "Not working": "কাজ করে না",
+      "Other": "অন্যান্য",
+      "What happened? (optional)": "কী হয়েছে? (ঐচ্ছিক)",
+      "Send report": "অভিযোগ পাঠান",
+      "Thank you. We will check this app.": "ধন্যবাদ। আমরা অ্যাপটি যাচাই করব।",
+      "Could not send. Try again later.": "পাঠানো যায়নি। পরে চেষ্টা করুন।",
       "Privacy Policy": "প্রাইভেসি পলিসি",
       "Terms of Use": "ব্যবহারের শর্ত",
       "Support": "সাপোর্ট",
@@ -941,6 +953,18 @@
       catch (error) { showToast(T("Could not start uninstall.")); }
     }
 
+    async function sendReport(id, button) {
+      button.disabled = true;
+      try {
+        const response = await fetch(`${API_URL}/${Number(id)}/report`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_id: deviceId(), reason: $("reportReason").value, message: $("reportText").value }) });
+        if (!response.ok) throw new Error();
+        $("reportText").value = "";
+        showToast(T("Thank you. We will check this app."));
+      } catch (error) { showToast(T("Could not send. Try again later.")); }
+      button.disabled = false;
+    }
+
     async function updateAll() {
       const button = $("updateAll");
       button.disabled = true;
@@ -1409,6 +1433,11 @@
         ${listSection(T("Features"), app.features)}
         ${listSection(T("How to use"), app.instructions)}
         <div class="section" id="reviewsSection"><h3>${T("Ratings and reviews")}</h3><div id="reviewsBox"><div class="muted-note">${T("Loading...")}</div></div></div>
+        <div class="section"><details><summary>${T("Report this app")}</summary>
+          <select id="reportReason" class="set-select" style="width:100%;margin-top:10px">${["Harmful or virus", "Steals information", "Adult or unsuitable content", "Gambling or fraud", "Copy of another app", "Not working", "Other"].map(r => `<option value="${r}">${T(r)}</option>`).join("")}</select>
+          <textarea id="reportText" maxlength="500" rows="3" placeholder="${T("What happened? (optional)")}" style="width:100%;margin:10px 0;padding:10px;font:inherit;border-radius:10px;border:1px solid #d6dae9"></textarea>
+          <button class="qa" onclick="sendReport(${Number(app.id)}, this)">${T("Send report")}</button>
+        </details></div>
         ${similarSections(app)}
       `;
 

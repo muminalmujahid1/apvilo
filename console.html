@@ -192,6 +192,12 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
             <div class="previews" id="shotPreview"></div>
             <p class="muted" id="kept"></p>
           </div>
+          <div class="card" id="permCard" hidden>
+            <h2>Permissions</h2>
+            <p class="muted" id="permList"></p>
+            <label for="a_permission_note">Why does your app need these?</label>
+            <textarea id="a_permission_note" maxlength="600" rows="3"></textarea>
+          </div>
           <div class="card">
             <h2>Ready to submit?</h2>
             <ul class="ready" id="ready"></ul>
@@ -224,8 +230,17 @@ ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:8px 0}
           <button id="linkGoogle" type="button" class="provider" style="margin-top:8px;padding:13px 10px;gap:8px;font-size:14px"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Connect Google developer account</button>
           <p id="linkMessage" class="error" role="alert" style="padding:10px 14px;border-radius:12px" hidden></p>
         </div>
-        <label for="about">About you or your company (optional)</label>
-        <textarea id="about" maxlength="500" rows="3"></textarea>
+        <div class="two">
+          <div><label for="dev_type">You are</label><select id="dev_type" required><option value="">Choose...</option><option value="individual">An individual</option><option value="company">A company or organisation</option></select></div>
+          <div><label for="country">Country</label><input id="country" required minlength="2" maxlength="60"></div>
+        </div>
+        <label for="phone">WhatsApp or phone number (with country code)</label>
+        <input id="phone" type="tel" required maxlength="20" placeholder="+8801XXXXXXXXX">
+        <label for="socials">Social profile links (at least one, one per line)</label>
+        <textarea id="socials" required rows="3" maxlength="1000" placeholder="https://facebook.com/yourpage&#10;https://youtube.com/@yourchannel"></textarea>
+        <p class="muted">Used only to verify you and to contact you. Not shown in the store.</p>
+        <label for="about">About you and your apps (at least 30 characters)</label>
+        <textarea id="about" required minlength="30" maxlength="500" rows="3"></textarea>
         <label class="check"><input id="agree" type="checkbox" required> I have read and accept the developer policies.</label>
         <details><summary>Read the developer policies</summary><ul><li>No malware, spyware or hidden data collection.</li><li>Publish only apps you have the right to publish.</li><li>No copies of other apps, brands or people.</li><li>No adult, gambling, hateful or illegal content.</li><li>APVILO may reject or remove any app or account.</li></ul></details>
         <p style="margin-top:16px"><button id="save" type="submit">Send for verification</button></p>
@@ -317,7 +332,7 @@ const keep = value => {
   try { value ? localStorage.setItem(KEY, JSON.stringify(value)) : localStorage.removeItem(KEY); } catch (e) {}
 };
 const getToken = async () => yumnela ? yumnela.token : auth.currentUser.getIdToken();
-const FIELDS = ["dev_name", "contact_email", "website", "about"];
+const FIELDS = ["dev_name", "contact_email", "website", "about", "dev_type", "country", "phone", "socials"];
 
 function say(text, bad) {
   $("message").textContent = text;
@@ -361,7 +376,8 @@ function show(dev) {
   };
   box.className = "status " + dev.status;
   if (dev.status === "verified") loadApps();
-  box.textContent = text[dev.status] + (dev.note ? " Reason: " + dev.note : "");
+  box.textContent = text[dev.status] + (dev.note ? " Reason: " + dev.note : "") +
+    (dev.status !== "suspended" && (!dev.socials || !dev.phone) ? " Please complete your developer profile (phone number and social link) before submitting apps." : "");
   for (const f of FIELDS) $(f).value = dev[f] || "";
   $("agree").checked = true;
   $("save").textContent = "Save changes";
@@ -383,7 +399,7 @@ function preview(box, urls) {
 $("iconFile").onchange = () => preview("iconPreview", [...$("iconFile").files].map(f => URL.createObjectURL(f)));
 $("shotFiles").onchange = () => preview("shotPreview", [...$("shotFiles").files].map(f => URL.createObjectURL(f)));
 
-const APP_FIELDS = ["name", "package_name", "version", "category", "description"];
+const APP_FIELDS = ["name", "package_name", "version", "category", "description", "permission_note"];
 let editing = { id: null, app_id: null, icon_url: "", screenshots: "", apk: false };
 
 async function call(path, method = "GET", body) {
@@ -466,6 +482,8 @@ function openForm(data, id, appId) {
   preview("shotPreview", editing.screenshots.split("\n").filter(Boolean));
   apkBlocked = "";
   apkSay("");
+  permissions([]);
+  if (data.permission_note) $("permCard").hidden = false;
   checklist();
   $("appForm").hidden = false;
   $("listView").hidden = true;
@@ -508,7 +526,7 @@ async function readApk(file) {
 
 // Android's compiled XML: a string table, attribute ids, then the elements
 function readManifest(view) {
-  const strings = [], ids = [], info = { packageName: "", version: "", debug: false };
+  const strings = [], ids = [], info = { packageName: "", version: "", debug: false, permissions: [] };
   for (let p = 8; p + 8 <= view.byteLength;) {
     const type = view.getUint16(p, true), size = view.getUint32(p + 4, true);
     if (size < 8) break;
@@ -540,8 +558,8 @@ function readManifest(view) {
         if (element === "manifest" && strings[nameIndex] === "package") info.packageName = text;
         if (element === "manifest" && ids[nameIndex] === 0x0101021c) info.version = text;
         if (element === "application" && ids[nameIndex] === 0x0101000f) info.debug = value !== 0;
+        if ((/^uses-permission/.test(element) && ids[nameIndex] === 0x01010003) || (element === "service" && ids[nameIndex] === 0x01010006)) info.permissions.push(text);
       }
-      if (element === "application") break;
     }
     p += size;
   }
@@ -550,6 +568,17 @@ function readManifest(view) {
 }
 
 let apkBlocked = "";
+const SENSITIVE = { READ_SMS: "read SMS", RECEIVE_SMS: "receive SMS", SEND_SMS: "send SMS", READ_CALL_LOG: "read call history",
+  WRITE_CALL_LOG: "change call history", READ_CONTACTS: "read contacts", ACCESS_FINE_LOCATION: "exact location",
+  ACCESS_BACKGROUND_LOCATION: "background location", RECORD_AUDIO: "microphone", CAMERA: "camera", SYSTEM_ALERT_WINDOW: "draw over other apps",
+  REQUEST_INSTALL_PACKAGES: "install other apps", MANAGE_EXTERNAL_STORAGE: "all files", QUERY_ALL_PACKAGES: "see all installed apps",
+  BIND_ACCESSIBILITY_SERVICE: "accessibility control", BIND_DEVICE_ADMIN: "device administrator",
+  BIND_NOTIFICATION_LISTENER_SERVICE: "read notifications", BIND_VPN_SERVICE: "VPN" };
+function permissions(list) {
+  const found = [...new Set(list.map(p => p.split(".").pop()).filter(p => SENSITIVE[p]))];
+  $("permCard").hidden = !found.length;
+  $("permList").textContent = found.length ? "Your app asks for: " + found.map(p => SENSITIVE[p]).join(", ") + "." : "";
+}
 function apkSay(text, kind) { $("apkNote").textContent = text; $("apkNote").className = "note " + (kind || ""); }
 function checklist() {
   const value = id => $(id).value.trim();
@@ -577,6 +606,7 @@ $("apkFile").onchange = async () => {
   try {
     const apk = await readApk(file);
     if ($("apkFile").files[0] !== file) return;
+    permissions(apk.permissions);
     if (editing.app_id && apk.packageName !== $("a_package_name").value) {
       apkBlocked = "This APK is a different app (" + apk.packageName + "). An update must keep the same package name.";
       apkSay(apkBlocked, "bad");
@@ -584,7 +614,7 @@ $("apkFile").onchange = async () => {
       $("a_package_name").value = apk.packageName;
       $("a_package_name").readOnly = true;
       if (/^[0-9A-Za-z][0-9A-Za-z._-]{0,29}$/.test(apk.version)) $("a_version").value = apk.version;
-      if (apk.debug) apkSay("This is a debug APK. It is fine for a test, but later updates may fail to install. Publish a signed release APK.", "warn");
+      if (apk.debug) { apkBlocked = "This is a debug APK. Debug builds are not accepted. Build a signed release APK."; apkSay(apkBlocked, "bad"); }
       else apkSay("Package name and version were read from your APK.", "good");
     }
   } catch (e) {
@@ -654,7 +684,10 @@ $("appForm").onsubmit = async event => {
     await call(`/api/dev/submissions/${editing.id}/submit`, "POST");
     closeForm();
     alert("Sent for review.");
-  } catch (e) { note(e.message); }
+  } catch (e) {
+    note(e.message);
+    if (/^Explain why/.test(e.message)) $("permCard").hidden = false;
+  }
   $("sendApp").disabled = false;
   $("progress").hidden = true;
   await loadApps();
